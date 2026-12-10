@@ -1,0 +1,39 @@
+// Lab chrome: a small floating pill to move between the five concepts.
+// Deliberately neutral so it never reads as part of a concept's design.
+const CONCEPTS = [
+  { id: 'a', name: 'Helix' },
+  { id: 'b', name: 'Spliced' },
+  { id: 'c', name: 'Monograph' },
+  { id: 'd', name: 'Field of view' },
+  { id: 'e', name: 'Gene track' },
+];
+
+export function mountSwitcher(current) {
+  const style = document.createElement('style');
+  style.textContent = `
+    .lab-switcher { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2147483000;
+      display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
+      font: 500 12px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0;
+      background: rgb(20 20 20 / 0.82); color: #fff; box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .lab-switcher a { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px;
+      border-radius: 999px; color: #fff; text-decoration: none; }
+    .lab-switcher a:hover { background: rgb(255 255 255 / 0.14); }
+    .lab-switcher a[aria-current='page'] { background: #fff; color: #111; }
+    .lab-switcher a:focus-visible { outline: 2px solid #7fb0ff; outline-offset: 2px; }
+    .lab-switcher .lab-switcher-home { opacity: 0.75; }
+    @media print { .lab-switcher { display: none; } }`;
+  document.head.append(style);
+  const nav = document.createElement('nav');
+  nav.className = 'lab-switcher';
+  nav.setAttribute('aria-label', 'Design lab concepts');
+  nav.innerHTML =
+    `<a class="lab-switcher-home" href="/lab/" title="All concepts">Lab</a>` +
+    CONCEPTS.map(
+      (c) => `<a href="/lab/${c.id}/" title="${c.id.toUpperCase()}: ${c.name}" ${c.id === current ? 'aria-current="page"' : ''}>${c.id.toUpperCase()}</a>`,
+    ).join('');
+  document.body.append(nav);
+  return nav;
+}
+
+export { CONCEPTS };

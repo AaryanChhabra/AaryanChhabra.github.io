@@ -1,28 +1,41 @@
 <!doctype html>
 <!--
   DESIGN LAB: local preview only (npm run dev -> http://localhost:5173/lab/).
-  Not listed in vite.config.js, so it is never built or deployed.
-  Delete this folder (and src/lab/) once the design is chosen.
+  Not in vite.config.js's build inputs, so it is never built or deployed.
+  Delete lab/ and src/lab/ once a concept is chosen.
 -->
-<html lang="en" data-theme="browser">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Design lab | Aaryan Chhabra</title>
+    <title>Design lab, round 2 | Aaryan Chhabra</title>
     <link rel="icon" href="data:," />
-    <!-- Fonts from Google Fonts are fine here because the lab is never deployed.
-         The chosen fonts will be self-hosted on the real site. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Besley:ital,wght@0,400..900;1,400..900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Hanken+Grotesk:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Red+Hat+Text:ital,wght@0,400..700;1,400..700&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&family=Young+Serif&display=swap"
-    />
-    <script type="module" src="/src/lab/lab.js"></script>
+    <style>
+      body { margin: 0; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1a1a1a; background: #fff; }
+      main { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 6rem; }
+      h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+      p { color: #555; margin: 0 0 2rem; }
+      ol { list-style: none; margin: 0; padding: 0; }
+      li { border-top: 1px solid #e3e3e3; }
+      a { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.25rem 1rem; padding: 1rem 0; color: inherit; text-decoration: none; }
+      a:hover strong, a:focus-visible strong { text-decoration: underline; }
+      a:focus-visible { outline: 2px solid #0a58ff; outline-offset: 4px; }
+      .id { font-weight: 700; font-size: 1.25rem; grid-row: span 2; }
+      span { color: #555; grid-column: 2; }
+    </style>
   </head>
   <body>
-    <!-- The real page content (from /index.html) is inserted here by lab.js. -->
-    <div id="lab-page"></div>
+    <main>
+      <h1>Design lab, round 2</h1>
+      <p>Five complete site concepts built from the real content. Local preview only, never deployed. Switch between them with the pill at the bottom of each page.</p>
+      <ol>
+        <li><a href="/lab/a/"><b class="id">A</b><strong>Helix</strong><span>An interactive DNA double helix that unwinds, is transcribed and spliced as you scroll, with the CV beside each stage.</span></a></li>
+        <li><a href="/lab/b/"><b class="id">B</b><strong>Spliced</strong><span>Bold and experimental: the page itself is a pre-mRNA; the CV sections are exons and the introns between them are spliced out as you scroll.</span></a></li>
+        <li><a href="/lab/c/"><b class="id">C</b><strong>Monograph</strong><span>Calm and editorial: set like a scientific monograph, with margin notes and the splicing as a figure.</span></a></li>
+        <li><a href="/lab/d/"><b class="id">D</b><strong>Field of view</strong><span>You fly along the RNA through fog; the CV hangs in 3D space and splicing happens around you.</span></a></li>
+        <li><a href="/lab/e/"><b class="id">E</b><strong>Gene track</strong><span>Swiss poster, scrolling sideways; the career is drawn as a genome-browser track.</span></a></li>
+      </ol>
+    </main>
   </body>
 </html>
