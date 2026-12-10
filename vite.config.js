@@ -8,6 +8,11 @@ const root = import.meta.dirname;
 // NOT listed here, so it never ends up in the deployed build.
 export default defineConfig({
   base: '/',
+  // Dev server only: pre-bundle three.js and the add-on the glossy ribbon uses,
+  // so the first time a 3D variant loads Vite doesn't re-bundle and reload the page.
+  optimizeDeps: {
+    include: ['three', 'three/addons/environments/RoomEnvironment.js', 'gsap', 'gsap/ScrollTrigger', 'lenis'],
+  },
   build: {
     rolldownOptions: {
       input: {
