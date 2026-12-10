@@ -1,0 +1,109 @@
+{
+  "gallery": [
+    {
+      "name": "photo1",
+      "path": "/gallery/photos/",
+      "width": 886,
+      "height": 886,
+      "sizes": [
+        480,
+        886
+      ]
+    },
+    {
+      "name": "photo2",
+      "path": "/gallery/photos/",
+      "width": 665,
+      "height": 1182,
+      "sizes": [
+        480,
+        665
+      ]
+    },
+    {
+      "name": "photo3",
+      "path": "/gallery/photos/",
+      "width": 6448,
+      "height": 3628,
+      "sizes": [
+        480,
+        960,
+        1600,
+        2400
+      ]
+    },
+    {
+      "name": "photo4",
+      "path": "/gallery/photos/",
+      "width": 2251,
+      "height": 3495,
+      "sizes": [
+        480,
+        960,
+        1600,
+        2251
+      ]
+    },
+    {
+      "name": "photo5",
+      "path": "/gallery/photos/",
+      "width": 3775,
+      "height": 2583,
+      "sizes": [
+        480,
+        960,
+        1600,
+        2400
+      ]
+    },
+    {
+      "name": "photo6",
+      "path": "/gallery/photos/",
+      "width": 4032,
+      "height": 3024,
+      "sizes": [
+        480,
+        960,
+        1600,
+        2400
+      ]
+    },
+    {
+      "name": "photo7",
+      "path": "/gallery/photos/",
+      "width": 3561,
+      "height": 2671,
+      "sizes": [
+        480,
+        960,
+        1600,
+        2400
+      ]
+    },
+    {
+      "name": "photo8",
+      "path": "/gallery/photos/",
+      "width": 3717,
+      "height": 4956,
+      "sizes": [
+        480,
+        960,
+        1600,
+        2400
+      ]
+    }
+  ],
+  "profile": [
+    {
+      "name": "profile",
+      "path": "/profile/",
+      "width": 4284,
+      "height": 5712,
+      "sizes": [
+        320,
+        640,
+        960
+      ]
+    }
+  ]
+}
