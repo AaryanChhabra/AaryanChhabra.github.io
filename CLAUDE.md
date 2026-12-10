@@ -25,7 +25,11 @@ The live site is plain HTML/CSS in `docs/`, published by GitHub Pages from the
 - Do NOT invent or rewrite facts, dates, titles, publications or affiliations.
   If content is missing, leave a clearly marked placeholder and tell me.
 - You may tighten wording for the web, but show me before/after for any bio text.
-- Reuse my real images (profile photo, gallery photos), not stock placeholders.
+- Exception: the "Current PhD work" description in Research is new text I wrote
+  (it is not in docs/). Keep it word for word as it is in index.html.
+- Reuse my real images (gallery photos, and the Photography link photo once I
+  provide it), not stock placeholders.
+- No profile photo anywhere on the new site.
 
 ## Site map
 1. Hero: name, one-line description, the 3D centrepiece, scroll cue
@@ -33,7 +37,9 @@ The live site is plain HTML/CSS in `docs/`, published by GitHub Pages from the
 3. Research (current PhD work + past positions, presented as projects, not a CV list)
 4. Publications
 5. Education / timeline
-6. Photography teaser: 3 to 4 images linking to /gallery/
+6. Photography link: a single link to /gallery/ with one photo as its visual
+   (a misty, cloudy mountain forest photo I will provide; a clearly marked
+   placeholder until then)
 7. Contact: email, LinkedIn, Google Scholar, X (take links from the current site)
 Separate page: /gallery/ (photography)
 
@@ -73,8 +79,12 @@ I want many options before committing to anything.
 ## Project layout (new site)
 - New Vite project in the repo root: index.html, gallery/index.html, src/, public/,
   package.json, vite.config.js (multi-page build: main page + gallery).
-- Gallery originals: copy docs/gallery/photos/ into photos-src/ (not deployed).
-  A script generates optimised versions into public/gallery/photos/.
+- Photo originals live in photos-src/ (not deployed): the gallery photos in
+  photos-src/gallery/ (copied from docs/gallery/photos/), and the Photography link
+  photo, also in photos-src/, once I provide it.
+- `npm run images` (scripts/optimise-images.mjs) generates optimised versions into
+  public/gallery/photos/ (git-ignored) and writes their sizes to src/photos.json.
+  It runs automatically before `npm run dev` and `npm run build`.
 - .gitignore must include: node_modules/, dist/, .DS_Store
 
 ## Tech stack
@@ -91,7 +101,9 @@ I want many options before committing to anything.
 - No analytics, trackers or cookies.
 
 ## Photography page (/gallery/)
-- Images are the focus: no 3D, minimal chrome, same fonts and colours as the main site.
+- For now, keep it as the current plain, unstyled page. I will design it separately
+  later, so do not style it or change it as part of the main-site steps.
+- When I design it: images are the focus: no 3D, minimal chrome, same fonts and colours as the main site.
 - Masonry or editorial grid, lightbox on click, keyboard arrows to navigate.
 - Optimised images: AVIF/WebP in several sizes with srcset, plus width/height
   attributes to avoid layout shift.
