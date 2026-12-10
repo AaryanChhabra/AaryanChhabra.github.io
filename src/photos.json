@@ -92,18 +92,5 @@
         2400
       ]
     }
-  ],
-  "profile": [
-    {
-      "name": "profile",
-      "path": "/profile/",
-      "width": 4284,
-      "height": 5712,
-      "sizes": [
-        320,
-        640,
-        960
-      ]
-    }
   ]
 }

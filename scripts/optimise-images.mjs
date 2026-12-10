@@ -1,7 +1,6 @@
 // Makes web-ready copies of the original photos in photos-src/.
 //
 //   photos-src/gallery/*.jpg  ->  public/gallery/photos/<name>-<width>.{avif,webp,jpg}
-//   photos-src/profile/*.jpg  ->  public/profile/<name>-<width>.{avif,webp,jpg}
 //
 // It also writes src/photos.json, which lists each photo's sizes so the HTML
 // can use srcset with width/height (no layout shift while images load).
@@ -18,7 +17,6 @@ const root = join(import.meta.dirname, '..');
 
 const groups = [
   { name: 'gallery', src: 'photos-src/gallery', out: 'public/gallery/photos', widths: [480, 960, 1600, 2400] },
-  { name: 'profile', src: 'photos-src/profile', out: 'public/profile', widths: [320, 640, 960] },
 ];
 
 const formats = [
