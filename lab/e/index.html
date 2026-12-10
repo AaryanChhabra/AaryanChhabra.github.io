@@ -1,0 +1,124 @@
+<!doctype html>
+<!--
+  DESIGN LAB, concept E: "Gene track" (Swiss poster, scrolling sideways).
+  Local preview only; never built or deployed. All text comes from src/lab/content.js.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Gene track (concept E) | Aaryan Chhabra</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet" />
+    <script type="module" src="/src/lab/concepts/e/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="index" id="index">
+      <a class="index-brand" href="#splicing" data-jump="splicing"></a>
+      <nav class="index-nav" aria-label="Panels">
+        <ol>
+          <li><a href="#splicing" data-jump="splicing"><span class="n">01</span> Splicing</a></li>
+          <li><a href="#about" data-jump="about"><span class="n">02</span> About</a></li>
+          <li><a href="#career" data-jump="career"><span class="n">03</span> Career</a></li>
+          <li><a href="#phd" data-jump="phd"><span class="n">04</span> PhD</a></li>
+          <li><a href="#publications" data-jump="publications"><span class="n">05</span> Publications</a></li>
+          <li><a href="#photography" data-jump="photography"><span class="n">06</span> Photography</a></li>
+          <li><a href="#contact" data-jump="contact"><span class="n">07</span> Contact</a></li>
+        </ol>
+      </nav>
+      <div class="index-progress" aria-hidden="true"><span class="index-ticks"></span><span class="index-fill"></span></div>
+    </header>
+
+    <div class="viewport" id="viewport">
+      <div class="track" id="track">
+        <main id="main" class="panels" tabindex="-1">
+          <!-- 01 + 02: one double-width spread. The cobalt band holds the splicing graphic. -->
+          <section class="panel spread" id="splicing" aria-labelledby="name">
+            <div class="spread-top">
+              <div class="hero-title">
+                <h1 id="name" class="name" tabindex="-1"></h1>
+                <p class="tagline" id="tagline"></p>
+              </div>
+            </div>
+
+            <div class="band" id="band">
+              <div class="band-text">
+                <h2 class="visually-hidden">How RNA splicing works</h2>
+                <ol class="steps" id="steps" aria-label="Splicing stages"></ol>
+                <p class="stage-name" id="stage-name"></p>
+                <p class="stage-caption" id="stage-caption"></p>
+                <button class="skip-btn" id="skip-btn" type="button" hidden>Skip the middle exon</button>
+              </div>
+              <div class="band-figure" id="figure" role="img" aria-labelledby="figure-label">
+                <span class="visually-hidden" id="figure-label"></span>
+              </div>
+            </div>
+
+            <div class="about" id="about" tabindex="-1">
+              <h2 class="about-h" id="about-title"><span class="num" aria-hidden="true">02</span>About</h2>
+              <p class="about-text" id="about-text"></p>
+            </div>
+
+            <p class="cue" id="cue">Scroll down or use the arrow keys: the page moves sideways.</p>
+          </section>
+
+          <!-- 03: the career as a genome-browser track -->
+          <section class="panel career" id="career" aria-labelledby="career-title">
+            <div class="ct-gutterbg ct-sticky" aria-hidden="true"></div>
+            <div class="ct-head ct-sticky" id="ct-head">
+              <h2 class="ct-title" id="career-title" tabindex="-1"><span class="num" aria-hidden="true">03</span>Career track</h2>
+              <p class="ct-hint">Each block is a position, degree or paper. Select one for its details.</p>
+            </div>
+            <div class="ct-scroller" id="ct-scroller">
+              <div class="ct-canvas" id="ct-canvas"></div>
+            </div>
+            <div class="ct-detail ct-sticky" id="ct-detail" aria-live="polite"></div>
+          </section>
+
+          <!-- 04: the PhD -->
+          <section class="panel phd" id="phd" aria-labelledby="phd-title">
+            <div class="phd-head">
+              <h2 class="phd-title" id="phd-title" tabindex="-1"><span class="num" aria-hidden="true">04</span><span id="phd-role"></span></h2>
+              <p class="phd-meta" id="phd-meta"></p>
+            </div>
+            <p class="phd-text" id="phd-text"></p>
+          </section>
+
+          <!-- 05: publications -->
+          <section class="panel pubs" id="publications" aria-labelledby="pubs-title">
+            <h2 class="pubs-title" id="pubs-title" tabindex="-1"><span class="num" aria-hidden="true">05</span>Publications</h2>
+            <ol class="pubs-list" id="pubs-list"></ol>
+          </section>
+
+          <!-- 06: photography -->
+          <section class="panel photo" id="photography" aria-labelledby="photo-link">
+            <div class="photo-field" id="photo-field"></div>
+            <div class="photo-copy">
+              <span class="num" aria-hidden="true">06</span>
+              <h2 class="photo-h"><a class="photo-link" id="photo-link" href="/gallery/"></a></h2>
+              <p class="photo-note">Open the gallery</p>
+            </div>
+          </section>
+
+          <!-- 07: contact -->
+          <section class="panel contact" id="contact" aria-labelledby="contact-title">
+            <div class="contact-block">
+              <h2 class="contact-title" id="contact-title" tabindex="-1"><span class="num" aria-hidden="true">07</span>Contact</h2>
+              <ul class="contact-list" id="contact-list"></ul>
+            </div>
+          </section>
+        </main>
+
+        <footer class="colophon">
+          <p>© <span id="year"></span> <span id="footer-name"></span></p>
+          <p><a href="#splicing" data-jump="splicing">Back to the start</a></p>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>
