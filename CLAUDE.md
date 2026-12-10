@@ -45,13 +45,30 @@ Separate page: /gallery/ (photography)
 - Use the frontend-design skill for all visual work. Avoid generic AI-site looks
   (purple gradients, glassmorphism cards everywhere, default Inter).
 
-## 3D concept
-- Hero: a pre-mRNA strand built from particles. On scroll, an intron loops out
-  (lariat) and the exons join, as a nod to splicing research.
-  [TODO: or alternative idea from references]
-- 3D must support the content, not compete with it. Text stays readable at all times.
-- Before building the hero, make 3 to 4 quick variants I can switch between
-  (a small dev-only toggle is fine), so I can choose. Remove the toggle afterwards.
+## 3D concept: splicing animation (the centrepiece)
+This is my PhD topic, so scientific accuracy matters; I will check it.
+Storyboard, driven by scroll:
+1. Pre-mRNA: a strand of particles drifts in; exons bright, introns dimmer.
+2. Recognition: particle clusters gather at the 5' splice site, branch point and
+   3' splice site (the spliceosome assembling).
+3. Lariat: the intron loops out and is released.
+4. Ligation: the exons join and the mature mRNA glides away.
+5. Interactive: clicking an exon skips it and a different mRNA forms
+   (alternative splicing / splice-site choice).
+The animation supports the content; text stays readable at all times.
+
+## Mock-ups (important)
+I want many options before committing to anything.
+- Build a design lab page at /lab/ (local preview only, never deployed) with a
+  floating "Mock options" panel to switch between variants live, like
+  designercrops.org.
+- Round 1: 6 to 8 rough variants of the splicing hero in clearly different visual
+  styles, for example: particles, glossy 3D ribbon, hand-drawn line art, minimal
+  2D lines, molecular surface, dots/halftone. Rough is fine; speed over polish.
+- Round 2: I pick 2 or 3; refine those with variations in colour and motion.
+- Also make 3 to 4 page-style variants (font pairings and colour palettes, e.g.
+  light paper, warm, dark) switchable in the same panel.
+- Once I choose, delete the lab page and all unused variants.
 
 ## Project layout (new site)
 - New Vite project in the repo root: index.html, gallery/index.html, src/, public/,
