@@ -45,36 +45,66 @@ Separate page: /gallery/ (photography)
 
 ## Design direction
 - References: designercrops.org [TODO: add the sections I liked from other sites]
-- Mood: editorial and scientific; numbered sections (01, 02, ...); generous whitespace
-- Typography: serif display font for headings + clean sans for body [TODO: confirm]
-- Colours: [TODO: light paper theme / dark theme / both]
+- "Mock-ups" means completely different websites, not one page recoloured. Each
+  concept differs in: page structure and layout, navigation, hero, how the
+  splicing appears, how the CV sections are presented (not just a list),
+  typography and colour, and motion.
+- Mood: made by a scientist with care. Concepts range from calm and editorial to
+  bold and experimental, but never gimmicky. Typography, colour and section
+  numbering are chosen per concept; the final choice comes from the lab.
+- Text is always readable: the animation never covers text. The splicing model
+  stays inside its BOUNDS box (src/hero/model.js); layouts keep text off that area.
+- Photography (all concepts): blend it into the design. Use the forest photo
+  (photos-src/forest.jpeg) as a faded, atmospheric background section with a soft
+  fade into the page and subtle motion, with a "Photography" link to /gallery/ on
+  top. It must feel like part of the design, not a plain link.
 - Use the frontend-design skill for all visual work. Avoid generic AI-site looks
   (purple gradients, glassmorphism cards everywhere, default Inter).
 
 ## 3D concept: splicing animation (the centrepiece)
 This is my PhD topic, so scientific accuracy matters; I will check it.
-Storyboard, driven by scroll:
-1. Pre-mRNA: a strand of particles drifts in; exons bright, introns dimmer.
-2. Recognition: particle clusters gather at the 5' splice site, branch point and
-   3' splice site (the spliceosome assembling).
-3. Lariat: the intron loops out and is released.
-4. Ligation: the exons join and the mature mRNA glides away.
-5. Interactive: clicking an exon skips it and a different mRNA forms
-   (alternative splicing / splice-site choice).
-The animation supports the content; text stays readable at all times.
+src/hero/model.js is the single source of truth for the biology; every variant
+and concept draws its state and never changes the science. Storyboard, driven by
+scroll:
+1. Pre-mRNA: exon 1 – intron 1 – exon 2 – intron 2 – exon 3 drifts in; exons
+   bright, introns dimmer.
+2. Recognition: ONE spliceosome cluster per intron (generic, no individual
+   snRNPs, no activation step) gathers on the 5' splice site, branch point and
+   3' splice site. The intron stands up as an OPEN arch, not yet a loop.
+3. Branching (chemical step 1): the branch point attacks the 5' splice site; the
+   5' exon is cut free but held nearby; the intron curls shut into a lariat
+   (loop + tail) that is still attached to the 3' exon.
+4. Exon ligation (chemical step 2): the exons are joined AND the lariat is
+   released at the same instant; the lariat then drifts off and fades.
+5. Mature mRNA glides on. Interactive: only the middle (cassette) exon is
+   clickable; it toggles exon skipping (one lariat removes intron 1 + exon 2 +
+   intron 2, giving exon 1 – exon 3).
+Sequence rules: exons in CAPITALS, introns in lowercase; each intron is
+gu…ag with the branch-point a 18–40 nt upstream of the 3' end and a pyrimidine
+tract of 10+ nt before the ag; exon 2 is a multiple of 3 nt.
+Labels use plain terms only (exon, intron, splice site, branch point, lariat);
+captions are short and readable by a non-biologist.
+Concept A (my own idea) extends the story before splicing: an interactive 3D DNA
+double helix (drag to rotate, reacts to the cursor, hover highlights bases)
+unwinds, a pre-mRNA is made from it, then the splicing plays out step by step,
+with the CV sections appearing alongside each stage.
 
 ## Mock-ups (important)
 I want many options before committing to anything.
-- Build a design lab page at /lab/ (local preview only, never deployed) with a
-  floating "Mock options" panel to switch between variants live, like
-  designercrops.org.
-- Round 1: 6 to 8 rough variants of the splicing hero in clearly different visual
-  styles, for example: particles, glossy 3D ribbon, hand-drawn line art, minimal
-  2D lines, molecular surface, dots/halftone. Rough is fine; speed over polish.
-- Round 2: I pick 2 or 3; refine those with variations in colour and motion.
-- Also make 3 to 4 page-style variants (font pairings and colour palettes, e.g.
-  light paper, warm, dark) switchable in the same panel.
-- Once I choose, delete the lab page and all unused variants.
+- The design lab lives at /lab/ (local preview only, never deployed: it is not in
+  vite.config.js's build inputs).
+- Round 1 (done, rejected): 7 hero variants + 4 page styles on one shared layout.
+  It missed the point: every option was the same page recoloured. The variants in
+  src/hero/variants/ may be reused inside concepts.
+- Round 2: 5 complete site concepts, each a full page at /lab/a/ to /lab/e/ with
+  a small switcher between them. Concept A is mine (see 3D concept). B to E are
+  Claude's: as different from A and from each other as possible, all fitting a
+  splicing / gene-regulation researcher; at least one bold and experimental, one
+  calm and editorial, and one using 3D very differently from A. Speed over
+  polish, but each must feel like a real finished website, not a wireframe.
+  Real content only.
+- Round 3: I pick 1 or 2 concepts; refine those.
+- Once I choose, delete the lab page and all unused concepts and variants.
 
 ## Project layout (new site)
 - New Vite project in the repo root: index.html, gallery/index.html, src/, public/,
