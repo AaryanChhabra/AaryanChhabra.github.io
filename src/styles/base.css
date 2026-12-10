@@ -1,0 +1,193 @@
+/* Shared page layout. Uses the tokens from themes.css.
+   Step 2, commit 1: basics and the hero. The full page layout follows. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 100%;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 2px solid var(--splice);
+  outline-offset: 3px;
+}
+
+/* ---------- Hero ---------- */
+
+#hero {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto auto;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: var(--bg);
+}
+
+#hero > h1,
+#hero > p,
+.hero-stages,
+.hero-controls {
+  position: relative;
+  z-index: 2;
+}
+
+#hero > h1 {
+  grid-row: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+#hero > h1 + p {
+  grid-row: 2;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+}
+
+#hero > p:last-child {
+  margin: 0;
+  grid-row: 6;
+}
+
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-canvas canvas {
+  display: block;
+}
+
+.hero-variant-stub {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--muted);
+}
+
+.hero-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.1em 0.4em;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  transition: opacity 0.2s;
+}
+
+.hero-stages {
+  grid-row: 4;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.hero-stages li {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.6rem;
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.hero-stages li[aria-current='step'] {
+  color: var(--ink);
+  border-top: 2px solid var(--exon);
+}
+
+.hero-stage-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.hero-controls {
+  grid-row: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0.75rem;
+}
+
+.hero-controls button {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+.hero-controls button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.hero-stepper[hidden] {
+  display: none;
+}
+
+.hero-stepper {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+/* Phones: show only the current stage's caption. */
+@media (max-width: 40rem) {
+  .hero-stages {
+    grid-template-columns: 1fr;
+  }
+  .hero-stages li:not([aria-current='step']) {
+    display: none;
+  }
+}
