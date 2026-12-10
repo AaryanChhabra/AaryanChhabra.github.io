@@ -1,0 +1,518 @@
+/* Concept A: "Helix". Night blue, bone text; base pairs in amber (A–T) and
+   teal (G–C); Bricolage Grotesque for display, Public Sans for text. */
+
+:root {
+  --bg: #0b1630;
+  --ink: #ece6da;
+  --muted: #a9b2c7;
+  --at: #f2a541;
+  --gc: #3cc6b4;
+  --exon: #f4ede0;
+  --intron: #6f7fa6;
+  --splice: #e46bb0;
+  --backbone: #8c9ac4;
+  --rule: rgb(236 230 218 / 0.14);
+  --nav-w: 4.75rem;
+  --col-w: min(34rem, 38vw);
+  --display: 'Bricolage Grotesque', 'Helvetica Neue', sans-serif;
+  --text: 'Public Sans', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: color-mix(in srgb, var(--at) 70%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--at);
+}
+
+:focus-visible {
+  outline: 2px solid var(--at);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 20;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ---------- the fixed 3D stage ---------- */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  transition: opacity 0.2s linear;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y; /* vertical swipes still scroll; horizontal drags turn the helix */
+}
+
+.labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.1rem 0.45rem;
+  font: 500 0.8rem/1.3 var(--text);
+  color: var(--ink);
+  background: rgb(11 22 48 / 0.75);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.bp-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.3rem 0.6rem;
+  font: 400 0.85rem/1.2 var(--text);
+  color: var(--muted);
+  background: rgb(11 22 48 / 0.85);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.bp-tip b {
+  font: 700 1rem/1 var(--display);
+  margin-right: 0.3rem;
+}
+
+.bp-tip .at {
+  color: var(--at);
+}
+
+.bp-tip .gc {
+  color: var(--gc);
+}
+
+/* ---------- strand navigation (left edge) ---------- */
+
+.strand {
+  position: fixed;
+  left: 1.6rem;
+  top: 50%;
+  z-index: 10;
+  transform: translateY(-50%);
+}
+
+.strand ol {
+  position: relative;
+  display: grid;
+  gap: 1.05rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strand ol::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--rule);
+}
+
+.strand a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+}
+
+.bead {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--backbone);
+  background: var(--bg);
+  transition: background 0.25s, border-color 0.25s, transform 0.25s;
+}
+
+.strand a[aria-current] .bead {
+  background: var(--at);
+  border-color: var(--at);
+  transform: scale(1.25);
+}
+
+.bead-label {
+  font: 500 0.8rem/1 var(--text);
+  color: var(--ink);
+  background: rgb(11 22 48 / 0.85);
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* labels only on hover / keyboard focus, so they never sit on the text */
+.strand a:hover .bead-label,
+.strand a:focus-visible .bead-label {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- main column ---------- */
+
+main {
+  position: relative;
+  z-index: 1;
+  pointer-events: none; /* empty areas pass through to the 3D stage */
+}
+
+.hero,
+.col,
+.forest {
+  pointer-events: auto;
+}
+
+.hero {
+  min-height: 100svh;
+  width: calc(var(--nav-w) + var(--col-w));
+  display: grid;
+  align-content: end;
+  padding: 0 0 12svh var(--nav-w);
+}
+
+.hero h1 {
+  margin: 0;
+  font: 700 clamp(3.2rem, 7.2vw, 7rem) / 0.9 var(--display);
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: -0.025em;
+}
+
+.tagline {
+  margin: 1rem 0 0;
+  font: 500 clamp(1.1rem, 1.6vw, 1.35rem) / 1.3 var(--display);
+  color: var(--ink);
+}
+
+.hint {
+  max-width: 26rem;
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.chapter {
+  min-height: 118svh;
+  padding: 18svh 0 12svh var(--nav-w);
+}
+
+.col {
+  width: var(--col-w);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  font: 600 1rem/1 var(--display);
+  color: var(--at);
+}
+
+.step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1.5px solid var(--at);
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  margin: 0 0 2.25rem;
+  color: var(--muted);
+  max-width: 30rem;
+}
+
+.chapter h2 {
+  margin: 0 0 1.5rem;
+  font: 700 clamp(2.2rem, 3.8vw, 3.4rem) / 1 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0;
+  font: 400 clamp(1.3rem, 2vw, 1.6rem) / 1.4 var(--display);
+}
+
+.lead-small {
+  font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.meta {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.dates {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta .dates {
+  margin-left: 0.5rem;
+}
+
+.entries,
+.pubs,
+.contact {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entries li {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.entries li .dates {
+  padding-top: 0.2rem;
+}
+
+.entries h3 {
+  margin: 0;
+  font: 600 1.1rem/1.3 var(--display);
+}
+
+.entries p {
+  margin: 0.2rem 0 0;
+}
+
+.entries .sub {
+  color: var(--muted);
+}
+
+.pubs li {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.pub-year {
+  font: 700 1.25rem/1.3 var(--display);
+  color: var(--gc);
+  font-variant-numeric: tabular-nums;
+}
+
+.pubs p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.pubs strong {
+  color: var(--at);
+  font-weight: 700;
+}
+
+.skip-btn {
+  font: 600 1rem/1 var(--display);
+  color: var(--bg);
+  background: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.75rem 1.1rem;
+  cursor: pointer;
+  margin: 0 0 2rem;
+}
+
+.skip-btn[aria-pressed='true'] {
+  background: var(--splice);
+}
+
+.contact li {
+  border-top: 1px solid var(--rule);
+}
+
+.contact a {
+  display: block;
+  padding: 0.7rem 0;
+  font: 600 clamp(1.3rem, 2.2vw, 1.75rem) / 1.2 var(--display);
+  text-decoration: none;
+}
+
+/* ---------- photography: the mRNA drifts off into the mist ---------- */
+
+.forest {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.forest-img,
+.forest-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.forest-img img {
+  object-fit: cover;
+  opacity: 0.55;
+  filter: saturate(0.8);
+  /* soft fade into the night blue above and below */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 72%, transparent 100%);
+  animation: drift 40s ease-in-out infinite alternate;
+  transform-origin: 60% 50%;
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1.06) translate3d(-1%, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(1.5%, -1.5%, 0);
+  }
+}
+
+.forest::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse at 30% 55%, rgb(11 22 48 / 0.55), transparent 65%);
+}
+
+.forest-text {
+  position: relative;
+  z-index: 1;
+  padding-left: var(--nav-w);
+}
+
+.forest-link {
+  font: 700 clamp(3rem, 9vw, 8.5rem) / 0.9 var(--display);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.forest-text p {
+  margin: 1rem 0 0;
+  color: var(--ink);
+}
+
+.footer {
+  position: relative;
+  z-index: 1;
+  padding: 2rem 1.5rem 5rem var(--nav-w);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- reduced motion ---------- */
+
+.is-reduced-motion .forest-img img {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forest-img img {
+    animation: none;
+  }
+}
+
+/* ---------- phones: the scene becomes a band at the top ---------- */
+
+@media (max-width: 759px) {
+  :root {
+    --nav-w: 1.25rem;
+    --col-w: calc(100vw - 2.5rem);
+  }
+  .stage {
+    bottom: auto;
+    height: 46svh;
+    background: var(--bg);
+    z-index: 2;
+    -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent);
+    mask-image: linear-gradient(to bottom, #000 88%, transparent);
+  }
+  .strand {
+    display: none;
+  }
+  .hero {
+    width: auto;
+    padding: 48svh 1.25rem 4rem;
+    min-height: auto;
+  }
+  .chapter {
+    min-height: 120svh;
+    padding: 50svh 1.25rem 8svh;
+  }
+  .entries li,
+  .pubs li {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .forest {
+    position: relative;
+    z-index: 3;
+    background: var(--bg);
+  }
+  .forest-text {
+    padding: 0 1.25rem;
+  }
+}
