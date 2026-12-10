@@ -1,12 +1,21 @@
-// Shared 2D framing: maps model (world) coordinates to pixels in the hero.
+// Shared 2D framing: maps model (world) coordinates to pixels.
 // 2D variants use it directly; 3D variants frame their camera to match it so
 // labels and click targets line up everywhere.
-export const WORLD = { width: 2.9, height: 1.55, centerY: 0.18 };
+//
+// The model promises to stay inside BOUNDS, so the whole animation fits the
+// canvas: a layout only has to keep text off the canvas area to keep the
+// animation from ever covering text.
+import { BOUNDS } from './model.js';
+
+const MARGIN = 0.06;
+export const WORLD = {
+  width: BOUNDS.xMax - BOUNDS.xMin + 2 * MARGIN,
+  height: BOUNDS.yMax - BOUNDS.yMin + 2 * MARGIN,
+  centerY: (BOUNDS.yMax + BOUNDS.yMin) / 2,
+};
 
 export function makeView(w, h) {
-  // Portrait screens (phones): zoom in a little; the strand's tips may crop.
-  const worldW = h > w ? 2.45 : WORLD.width;
-  const scale = Math.min(w / worldW, h / WORLD.height);
+  const scale = Math.min(w / WORLD.width, h / WORLD.height);
   const cx = w / 2;
   const cy = h / 2 + WORLD.centerY * scale;
   return {
