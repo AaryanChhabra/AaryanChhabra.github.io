@@ -92,5 +92,19 @@
         2400
       ]
     }
+  ],
+  "photographyLink": [
+    {
+      "name": "forest",
+      "path": "/gallery/photos/",
+      "width": 6240,
+      "height": 4160,
+      "sizes": [
+        480,
+        960,
+        1600,
+        2400
+      ]
+    }
   ]
 }

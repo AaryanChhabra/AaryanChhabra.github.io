@@ -180,10 +180,13 @@
       <!-- 6. Photography: a single link to /gallery/, with one photo as its visual -->
       <section id="photography" aria-label="Photography">
         <a href="/gallery/">
-          <!-- PLACEHOLDER: misty, cloudy mountain forest photo, to be provided by Aaryan.
-               When it arrives it goes through npm run images like the gallery photos.
-               Its alt text will be empty (alt="") because the link text below already names the link. -->
-          <span>[PLACEHOLDER IMAGE: misty, cloudy mountain forest photo, to be provided]</span>
+          <!-- Decorative: alt is empty because the link text below already names the link. -->
+          <picture>
+            <source type="image/avif" srcset="/gallery/photos/forest-480.avif 480w, /gallery/photos/forest-960.avif 960w, /gallery/photos/forest-1600.avif 1600w, /gallery/photos/forest-2400.avif 2400w" sizes="(max-width: 640px) 100vw, 640px" />
+            <source type="image/webp" srcset="/gallery/photos/forest-480.webp 480w, /gallery/photos/forest-960.webp 960w, /gallery/photos/forest-1600.webp 1600w, /gallery/photos/forest-2400.webp 2400w" sizes="(max-width: 640px) 100vw, 640px" />
+            <img src="/gallery/photos/forest-960.jpg" srcset="/gallery/photos/forest-480.jpg 480w, /gallery/photos/forest-960.jpg 960w, /gallery/photos/forest-1600.jpg 1600w, /gallery/photos/forest-2400.jpg 2400w" sizes="(max-width: 640px) 100vw, 640px"
+                 width="640" height="427" alt="" loading="lazy" decoding="async" />
+          </picture>
           <span>Photography →</span>
         </a>
       </section>

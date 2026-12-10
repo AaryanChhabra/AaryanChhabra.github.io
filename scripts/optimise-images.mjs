@@ -1,6 +1,8 @@
 // Makes web-ready copies of the original photos in photos-src/.
 //
-//   photos-src/gallery/*.jpg  ->  public/gallery/photos/<name>-<width>.{avif,webp,jpg}
+//   photos-src/gallery/*.jpg   ->  public/gallery/photos/<name>-<width>.{avif,webp,jpg}
+//   photos-src/forest.jpeg     ->  public/gallery/photos/forest-<width>.{...}
+//                                  (the photo on the main page's Photography link)
 //
 // It also writes src/photos.json, which lists each photo's sizes so the HTML
 // can use srcset with width/height (no layout shift while images load).
@@ -17,6 +19,8 @@ const root = join(import.meta.dirname, '..');
 
 const groups = [
   { name: 'gallery', src: 'photos-src/gallery', out: 'public/gallery/photos', widths: [480, 960, 1600, 2400] },
+  // `only` limits a group to the listed files in its folder.
+  { name: 'photographyLink', src: 'photos-src', only: ['forest.jpeg'], out: 'public/gallery/photos', widths: [480, 960, 1600, 2400] },
 ];
 
 const formats = [
@@ -42,7 +46,10 @@ for (const group of groups) {
   const outDir = join(root, group.out);
   await mkdir(outDir, { recursive: true });
 
-  const files = (await readdir(srcDir)).filter((f) => /\.(jpe?g|png|tiff?|heic)$/i.test(f)).sort(
+  const files = (await readdir(srcDir))
+    .filter((f) => /\.(jpe?g|png|tiff?|heic)$/i.test(f))
+    .filter((f) => !group.only || group.only.includes(f))
+    .sort(
     (a, b) => a.localeCompare(b, undefined, { numeric: true }),
   );
 
