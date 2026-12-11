@@ -1,0 +1,795 @@
+/* Mock G: "Particle helix". A deep indigo field for the particles above, a
+   solid ink-blue plate for the text below. Warm white, amber (A–T) and ice
+   blue (G–C); red only for the reporter. Anybody (wide) for display,
+   Instrument Sans for text. */
+
+:root {
+  /* scene */
+  --ground-hi: #191c55;
+  --ground: #0e1139;
+  --p-ink: #fff0d9;
+  --p-ink-cool: #f3e6d6;
+  --p-lilac: #8d8fe6;
+  --p-dust: #b9b6f2;
+  --amber: #ffb547;
+  --ice: #8fd8ff;
+  --mint: #72efc2;
+  --rose: #b996ff;
+  --red: #ff4a38;
+  /* page */
+  --plate: #0a0d2b;
+  --ink: #f4ede1;
+  --muted: #a9acd8;
+  --rule: rgb(185 182 242 / 0.16);
+  --display: 'Anybody', 'Helvetica Neue', Arial, sans-serif;
+  --text: 'Instrument Sans', system-ui, sans-serif;
+  /* the band: the scene owns the top, the text owns this strip */
+  --band: max(35svh, 17rem);
+  --band-top: calc(100svh - var(--band));
+  --edge: clamp(1.5rem, 4vw, 4rem);
+  --gap: clamp(1.25rem, 2.6vw, 3rem);
+  --grid: 5.5rem minmax(0, 0.95fr) minmax(0, 1.3fr);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--plate);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--text);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  color: var(--amber);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+em {
+  font-style: italic;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 40;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: var(--plate);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ---------- stage: above the page, clipped to the top of the screen ----------
+   The canvas sits on top of the text and is cut off where the band begins, so
+   text that scrolls up slides underneath the scene and is never drawn over. */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: var(--ground);
+  clip-path: inset(0 0 var(--band) 0);
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+.past-story .stage {
+  pointer-events: none;
+}
+
+/* the edge between scene and band: a hairline, and a short fade on the text side */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+body::before {
+  top: calc(var(--band-top) - 1px);
+  height: 1px;
+  z-index: 4;
+  background: linear-gradient(to right, transparent, rgb(255 240 217 / 0.22) 12%, rgb(255 240 217 / 0.22) 88%, transparent);
+}
+
+body::after {
+  top: var(--band-top);
+  height: 1.6rem;
+  z-index: 2;
+  background: linear-gradient(var(--plate), rgb(10 13 43 / 0));
+}
+
+.past-story body::before,
+.past-story body::after {
+  opacity: 0;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+/* an invisible marker at the top of the band (main.js measures it) */
+.band-probe {
+  position: fixed;
+  top: var(--band-top);
+  left: 0;
+  width: 1px;
+  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- chapter ticks, sitting on the edge line ---------- */
+
+.progress {
+  position: fixed;
+  right: var(--edge);
+  top: var(--band-top);
+  z-index: 6;
+  transform: translateY(-50%);
+  transition: opacity 0.3s;
+}
+
+.past-story .progress {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.progress ol {
+  display: flex;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  text-decoration: none;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--plate);
+  border: 1.5px solid var(--p-lilac);
+  transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.progress a:hover .dot {
+  border-color: var(--ink);
+}
+
+.progress a[aria-current] .dot {
+  background: var(--amber);
+  border-color: var(--amber);
+  transform: scale(1.35);
+  box-shadow: 0 0 10px 1px rgb(255 181 71 / 0.55);
+}
+
+.progress-label {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.35rem);
+  padding: 0.3rem 0.6rem;
+  border-radius: 3px;
+  background: var(--plate);
+  color: var(--ink);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.progress a:hover .progress-label,
+.progress a:focus-visible .progress-label {
+  opacity: 1;
+}
+
+/* ---------- the band grid (hero, paper header, chapters) ---------- */
+
+.hero-text,
+.story-head,
+.chapter .col {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gap);
+  align-content: start;
+  min-height: var(--band);
+  padding: 2.1rem var(--edge) 4.25rem;
+  background: var(--plate);
+}
+
+.hero-text {
+  padding-bottom: 3.6rem;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  min-height: 100svh;
+  display: grid;
+  align-content: end;
+}
+
+.hero h1 {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  margin: -0.1em 0 0;
+  font: 300 clamp(2.6rem, min(5.9vw, 9.4svh), 5.6rem) / 0.9 var(--display);
+  font-stretch: 150%;
+  letter-spacing: -0.015em;
+}
+
+.tagline {
+  grid-column: 1 / 3;
+  grid-row: 2;
+  margin: 1rem 0 0;
+  font-weight: 500;
+  font-stretch: 100%;
+  color: var(--amber);
+}
+
+.about {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+  max-width: 30rem;
+  font: 400 clamp(1.2rem, 1.65vw, 1.45rem) / 1.42 var(--text);
+}
+
+.hint {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: end;
+  margin: 1rem 0 0;
+  max-width: 30rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* ---------- the paper header ---------- */
+
+.story-head {
+  position: sticky;
+  top: var(--band-top);
+  margin-bottom: 55svh;
+}
+
+.kicker {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  margin: 0 0 0.6rem;
+  color: var(--ice);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.story-head h2 {
+  grid-column: 1 / 3;
+  grid-row: 2 / span 2;
+  margin: 0;
+  font: 400 clamp(1.55rem, 2.45vw, 2.25rem) / 1.1 var(--display);
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.citation {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  margin: 0;
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.citation strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.story-head p:last-child {
+  grid-column: 3;
+  grid-row: 3;
+  margin: 0.9rem 0 0;
+}
+
+.paper-link {
+  font-weight: 600;
+}
+
+/* ---------- chapters: each card holds the band while its scene plays ---------- */
+
+.chapter {
+  min-height: 110svh;
+}
+
+.chapter .col {
+  position: sticky;
+  top: var(--band-top);
+}
+
+.chapter-n {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  margin: -0.12em 0 0;
+  font: 200 clamp(2.4rem, 3.6vw, 3.4rem) / 1 var(--display);
+  font-stretch: 150%;
+  color: var(--ice);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter h3 {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  font: 500 clamp(1.45rem, 2.2vw, 2.05rem) / 1.1 var(--display);
+  font-stretch: 122%;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.chapter .col > p:last-child {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  margin: 0;
+  max-width: 37rem;
+  font-size: 1.04rem;
+  line-height: 1.58;
+}
+
+/* ---------- after the story: the scene fades and the plate takes the page ---------- */
+
+.now,
+.pubs,
+.experience,
+.contact {
+  position: relative;
+  background: var(--plate);
+  padding: 5.5rem var(--edge);
+}
+
+.now {
+  padding-top: 34svh;
+}
+
+.now .col,
+.pubs .col,
+.experience .col,
+.contact .col {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gap);
+  align-items: start;
+}
+
+.now h2,
+.pubs h2,
+.experience h2,
+.contact h2 {
+  grid-column: 1 / 3;
+  margin: 0 0 1.5rem;
+  font: 400 clamp(1.8rem, 3vw, 2.7rem) / 1.05 var(--display);
+  font-stretch: 130%;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.now .col > *:not(h2),
+.pubs ol,
+.experience ol,
+.contact ul {
+  grid-column: 3;
+}
+
+.now h2 {
+  grid-row: 1 / span 2;
+}
+
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--muted);
+}
+
+.dates {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta .dates {
+  display: block;
+  margin-top: 0.15rem;
+}
+
+.now-text {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 1.22rem;
+  line-height: 1.55;
+}
+
+.pubs ol,
+.experience ol,
+.contact ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pubs li {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.05rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.pub-year {
+  font: 300 1.05rem/1.5 var(--display);
+  font-stretch: 140%;
+  color: var(--ice);
+}
+
+.pubs p {
+  margin: 0;
+  max-width: 38rem;
+  line-height: 1.5;
+}
+
+.pubs strong {
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.experience li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.experience li > .dates {
+  padding-top: 0.12rem;
+}
+
+.experience p {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 0.98rem;
+}
+
+.exp-head strong {
+  font-weight: 600;
+}
+
+.exp-desc {
+  color: var(--muted);
+}
+
+.contact li {
+  border-top: 1px solid var(--rule);
+}
+
+.contact li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.contact a {
+  display: block;
+  padding: 0.7rem 0;
+  font: 300 clamp(1.25rem, 2.1vw, 1.75rem) / 1.25 var(--display);
+  font-stretch: 125%;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contact a:hover {
+  color: var(--amber);
+}
+
+/* ---------- photography: the forest as a dark drifting band; the mist turns to specks ---------- */
+
+.photo {
+  position: relative;
+  min-height: 88svh;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  background: var(--plate);
+}
+
+.photo-img {
+  position: absolute;
+  inset: -4% -3%;
+  display: block;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 13%, #000 42%, #000 60%, transparent 88%);
+  mask-image: linear-gradient(to bottom, transparent 0%, transparent 13%, #000 42%, #000 60%, transparent 88%);
+  animation: forest-drift 70s ease-in-out infinite alternate;
+}
+
+.photo-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.7;
+  /* night-tinted: the mist turns lavender-blue, the trees sink into the indigo */
+  filter: grayscale(1) sepia(0.55) hue-rotate(198deg) saturate(1.7) contrast(1.3) brightness(0.55);
+}
+
+/* specks of light only where the mist is (built from the photo's brightness in main.js) */
+.photo-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--specks, none) center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 2.5s ease;
+  animation: specks 38s ease-in-out infinite alternate;
+}
+
+.has-specks .photo-img::after {
+  opacity: 0.75;
+}
+
+@keyframes forest-drift {
+  from {
+    transform: scale(1.02) translate3d(-1.2%, 0.4%, 0);
+  }
+  to {
+    transform: scale(1.1) translate3d(1.4%, -0.8%, 0);
+  }
+}
+
+@keyframes specks {
+  from {
+    transform: translate3d(-0.6%, 0.3%, 0);
+  }
+  to {
+    transform: translate3d(0.9%, -0.5%, 0);
+  }
+}
+
+.photo-text {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--edge);
+}
+
+/* a soft dark pool behind the words, so they stay readable over the mist */
+.photo-text::before {
+  content: '';
+  position: absolute;
+  inset: -45% -5% -55% -8%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(10 13 43 / 0.78), rgb(10 13 43 / 0.45) 60%, transparent);
+  pointer-events: none;
+}
+
+.photo-link {
+  display: inline-block;
+  font: 300 clamp(3rem, 9vw, 8.5rem) / 0.9 var(--display);
+  font-stretch: 150%;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  color: var(--ink);
+  text-shadow: 0 0 40px rgb(10 13 43 / 0.7);
+}
+
+.photo-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
+}
+
+.photo-text p {
+  margin: 1rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+  text-shadow: 0 0 18px rgb(10 13 43 / 0.9), 0 0 4px rgb(10 13 43 / 0.8);
+}
+
+.footer {
+  position: relative;
+  z-index: 1;
+  padding: 2rem var(--edge) 5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  background: var(--plate);
+}
+
+.footer p {
+  margin: 0;
+}
+
+.is-reduced-motion .photo-img,
+.is-reduced-motion .photo-img::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-img,
+  .photo-img::after {
+    animation: none;
+  }
+}
+
+/* ---------- narrower desktops: stack number + title over the text ---------- */
+
+@media (min-width: 760px) and (max-width: 1099px) {
+  :root {
+    --grid: 4.25rem minmax(0, 0.9fr) minmax(0, 1.25fr);
+  }
+  .chapter .col > p:last-child {
+    font-size: 0.98rem;
+  }
+}
+
+/* ---------- phones: the scene is a band at the top, the text below ---------- */
+
+@media (max-width: 759px) {
+  :root {
+    --stage-h: 46svh;
+    --band-top: var(--stage-h);
+    --band: calc(100svh - var(--stage-h));
+    --edge: 1.25rem;
+  }
+  html {
+    font-size: 100%;
+  }
+  .stage {
+    bottom: auto;
+    height: var(--stage-h);
+    clip-path: none;
+  }
+  .progress {
+    display: none;
+  }
+  .hero-text,
+  .story-head,
+  .chapter .col {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.5rem var(--edge) 4.5rem;
+  }
+  .hero {
+    align-content: start;
+    padding-top: var(--stage-h);
+  }
+  .hero h1,
+  .tagline,
+  .about,
+  .hint,
+  .kicker,
+  .story-head h2,
+  .citation,
+  .story-head p:last-child,
+  .chapter-n,
+  .chapter h3,
+  .chapter .col > p:last-child {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .hero h1 {
+    font-size: clamp(2.3rem, 11vw, 3.2rem);
+  }
+  .about {
+    margin-top: 1.1rem;
+    font-size: 1.1rem;
+  }
+  .hint {
+    margin-top: 0.8rem;
+  }
+  .story-head {
+    position: relative;
+    top: auto;
+    margin-bottom: 30svh;
+  }
+  .story-head h2 {
+    margin-bottom: 0.9rem;
+    font-size: 1.5rem;
+  }
+  .chapter {
+    min-height: 105svh;
+  }
+  /* cards as tall as their text, so the next one follows right behind */
+  .chapter .col {
+    min-height: 0;
+    padding-bottom: 2rem;
+  }
+  .chapter-n {
+    margin: 0 0 0.35rem;
+    font-size: 1.9rem;
+  }
+  .chapter h3 {
+    margin-bottom: 0.7rem;
+    font-size: 1.32rem;
+  }
+  .chapter .col > p:last-child {
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+  .now,
+  .pubs,
+  .experience,
+  .contact {
+    padding: 3.5rem var(--edge);
+  }
+  .now {
+    padding-top: 30svh;
+  }
+  .now .col,
+  .pubs .col,
+  .experience .col,
+  .contact .col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .now h2,
+  .pubs h2,
+  .experience h2,
+  .contact h2,
+  .now .col > *:not(h2),
+  .pubs ol,
+  .experience ol,
+  .contact ul {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .experience li,
+  .pubs li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+  .photo {
+    min-height: 70svh;
+  }
+  .photo-link {
+    font-size: 8.9vw;
+  }
+}
