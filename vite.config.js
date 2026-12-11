@@ -11,7 +11,16 @@ export default defineConfig({
   // Dev server only: pre-bundle three.js and the add-on the glossy ribbon uses,
   // so the first time a 3D variant loads Vite doesn't re-bundle and reload the page.
   optimizeDeps: {
-    include: ['three', 'three/addons/environments/RoomEnvironment.js', 'gsap', 'gsap/ScrollTrigger', 'lenis'],
+    include: [
+      'three',
+      'three/addons/environments/RoomEnvironment.js',
+      'three/addons/lines/LineMaterial.js',
+      'three/addons/lines/LineSegments2.js',
+      'three/addons/lines/LineSegmentsGeometry.js',
+      'gsap',
+      'gsap/ScrollTrigger',
+      'lenis',
+    ],
   },
   build: {
     rolldownOptions: {
