@@ -6,6 +6,6 @@ import { createScene } from './scene.js';
 
 mountStringShell({
   id: 'j',
-  hint: 'Move your cursor through the lights · click to burst them',
+  hint: 'Stir the lights · click to burst them',
   createScene: (canvas, opts) => createScene(canvas, { ...opts, colors: COLORS }),
 });
