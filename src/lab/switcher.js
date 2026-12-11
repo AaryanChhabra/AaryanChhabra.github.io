@@ -26,15 +26,16 @@ export function mountSwitcher(current) {
     .lab-switcher { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2147483000;
       display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
       font: 500 12px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0;
+      max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none;
       background: rgb(20 20 20 / 0.82); color: #fff; box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
       -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-    .lab-switcher a { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px;
+    .lab-switcher a { flex: none; display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px;
       border-radius: 999px; color: #fff; text-decoration: none; }
     .lab-switcher a:hover { background: rgb(255 255 255 / 0.14); }
     .lab-switcher a[aria-current='page'] { background: #fff; color: #111; }
     .lab-switcher a:focus-visible { outline: 2px solid #7fb0ff; outline-offset: 2px; }
     .lab-switcher .lab-switcher-home { opacity: 0.75; }
-    .lab-switcher-sep { width: 1px; height: 18px; margin: 0 4px; background: rgb(255 255 255 / 0.3); }
+    .lab-switcher-sep { flex: none; width: 1px; height: 18px; margin: 0 4px; background: rgb(255 255 255 / 0.3); }
     @media print { .lab-switcher { display: none; } }`;
   document.head.append(style);
   const nav = document.createElement('nav');

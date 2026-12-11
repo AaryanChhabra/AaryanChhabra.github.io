@@ -10,7 +10,7 @@ import { forestPhoto } from '../content.js';
 import { mountSwitcher } from '../switcher.js';
 import { PAPER, STATS, STEPS, content, shortYears, splitPublication } from './copy.js';
 
-const STILLS = [0.55, 0.95, 0.9, 0.9]; // the frame shown per step when motion is reduced
+const STILLS = [0.55, 0.95, 0.78, 0.44]; // the frame shown per step when motion is reduced
 const BOUNDS = [0, 0.22, 0.46, 0.72, 1]; // where each step starts in the story's scroll
 
 export function mountStringShell({ id, createScene, hint }) {

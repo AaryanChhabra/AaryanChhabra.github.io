@@ -13,7 +13,7 @@
 //                attached to the next exon; then the exons are joined and the lariat
 //                is let go at the same instant, and drifts off
 //   phase 4..5   six letters: two possible cut points; the one with the better six
-//                letters wins, and the loop forms there
+//                letters wins, and the intron is spliced out from there
 //
 // Colour weights per point (w, 4 per point): exon, intron, site (the six letters), quiet.
 
@@ -107,23 +107,6 @@ function addBump(f, c, height, sigma = 1.6, siteWeight = 1) {
     }
   }
 }
-function addExtra(f, fn, { alpha = 1, w = [0, 0, 1, 0], width = 1, progress = 1 } = {}) {
-  if (f.nExtras >= MAX_EXTRAS || alpha <= 0.002 || progress <= 0.002) return;
-  const e = f.extras[f.nExtras++];
-  e.n = EX_N;
-  e.alpha = alpha;
-  e.w = w;
-  e.width = width;
-  for (let k = 0; k < EX_N; k++) {
-    const s = (progress * k) / (EX_N - 1);
-    const p = fn(s);
-    e.pts[k * 3] = p[0];
-    e.pts[k * 3 + 1] = p[1];
-    e.pts[k * 3 + 2] = p[2] ?? 0;
-  }
-}
-const arc = (x0, y0, x1, y1, h) => (s) => [lerp(x0, x1, s), lerp(y0, y1, s) + h * Math.sin(Math.PI * s), 0];
-
 // ---------------------------------------------------------------- hero
 function hero(f, t, o) {
   reset(f);
@@ -262,7 +245,6 @@ function splice(f, l, t, { G, y0, timing, archH = 2.4 }) {
   return { lift, s1, s2, drift, centre };
 }
 
-
 // the first three steps share one continuous splice (L runs 0..1 over phases 1..4)
 const STORY_TIMING = { lift: [0.38, 0.6], step1: [0.68, 0.78], step2: [0.82, 0.86], drift: [0.86, 1] };
 function splicing(f, L, t) {
@@ -274,65 +256,35 @@ function splicing(f, L, t) {
 }
 
 // ---------------------------------------------------------------- six letters decide
-const DA = Math.round(0.3 * (N - 1)); // higher-ranked donor
-const DB = Math.round(0.43 * (N - 1)); // lower-ranked donor, downstream
-const ACC = Math.round(0.84 * (N - 1)); // the shared acceptor
-function hexamer(f, l, t) {
+// Two possible cut points at the start of the intron, each followed by its first six
+// letters (six bumps). The letters light up one by one at both; the two sets are
+// weighed against each other; the better six win (brighter, bigger) and the others
+// fade. Then the intron is spliced out from the winner exactly as in the first steps,
+// so the step ends on the finished RNA, not on a half-made loop.
+const RIVAL = I5 + 27; // the other possible cut point, inside the intron (it leaves with it)
+const SIX_TIMING = { lift: [0.5, 0.62], step1: [0.64, 0.72], step2: [0.75, 0.79], drift: [0.79, 0.97] };
+function sixLetters(f, l, t) {
   reset(f);
-  const X = (i) => (i / (N - 1) - 0.5) * 9.4;
-  const Y = (x) => -1.1 + 0.15 * Math.sin(x * 0.8 + t * 0.8);
-  const show = sm(0.02, 0.2, l);
-  const rank = sm(0.3, 0.48, l);
-  const recolour = sm(0.45, 0.6, l);
-  const lift = sm(0.52, 0.86, l);
-  const xa0 = X(DA);
-  const xc0 = X(ACC);
-  const A = lerp(xa0, -1.6, lift);
-  const B = lerp(xc0, 1.9, lift);
-  const half = (B - A) / 2;
-  const cx = (A + B) / 2;
-  for (let i = 0; i < N; i++) {
-    let x = X(i);
-    let y;
-    let z = 0;
-    if (i < DA) {
-      x += A - xa0;
-      y = Y(X(i));
-    } else if (i >= ACC) {
-      x += B - xc0;
-      y = Y(X(i));
-    } else {
-      const v = (i - DA) / (ACC - DA);
-      const fx = lerp(A, B, v);
-      const th = Math.PI * v;
-      const ax = cx - (half + 0.45 * Math.sin(th)) * Math.cos(th);
-      const ay = Y(fx) + 2.3 * Math.pow(Math.sin(th), 0.85);
-      x = lerp(fx, ax, lift);
-      y = lerp(Y(fx), ay, lift);
-      z = 0.25 * Math.sin(th * 2) * lift;
-    }
-    setP(f, i, x, y, z);
-    if (i < DA || i >= ACC) setW(f, i, 1, 0, 0, 0);
-    else if (i < DB) setW(f, i, 1 - recolour, recolour, 0, 0);
-    else setW(f, i, 0, 1, 0, 0);
-  }
-  // the first six intron letters at each donor, drawn as six small bumps
-  const six = (d, h, s, g) => {
+  splice(f, l, t, { G: 9.2, y0: -0.75, timing: SIX_TIMING, archH: 2.2 });
+  const decide = sm(0.3, 0.44, l);
+  const weigh = sm(0.18, 0.26, l) * (1 - decide);
+  // until the choice is made, the stretch between the two cut points could still be kept
+  const chosen = sm(0.36, 0.48, l);
+  for (let i = I5; i < RIVAL; i++) setW(f, i, 1 - chosen, chosen, 0, 0);
+  const six = (d, win) => {
     for (let k = 0; k < 6; k++) {
       const c = d + 2 + k * 3;
-      addBump(f, c, h, 0.8, s);
-      for (let i = c - 1; i <= c + 1; i++) f.glow[i] = Math.max(f.glow[i], g * (i === c ? 1 : 0.5));
+      const on = sm(0.06 + k * 0.035, 0.1 + k * 0.035, l); // the letters light up one by one
+      const fade = Math.min(1, f.rad[c]); // they leave with the intron
+      const h = on * (win ? 0.45 + 0.35 * decide : 0.45 - 0.25 * decide) * fade;
+      addBump(f, c, h, 0.8, on * (win ? 1 : 1 - 0.85 * decide));
+      const pulse = weigh * 0.6 * Math.max(0, Math.sin(t * 3) * (win ? 1 : -1));
+      const g = (win ? on * 0.25 + decide * 0.75 * (0.75 + 0.25 * Math.sin(t * 4 + k)) : on * 0.25 * (1 - decide)) + pulse;
+      for (let i = c - 1; i <= c + 1; i++) f.glow[i] = Math.max(f.glow[i], g * (i === c ? 1 : 0.5) * fade);
     }
   };
-  six(DA, show * (0.42 + 0.3 * rank), show, rank * (0.6 + 0.4 * Math.sin(t * 3) ** 2));
-  six(DB, show * (0.42 - 0.2 * rank), show * (1 - 0.8 * rank), 0);
-  // before the rule decides, both loops are possible
-  const ghost = show * (1 - sm(0.4, 0.55, l));
-  const yA = Y(X(DA));
-  const yB = Y(X(DB));
-  const yC = Y(X(ACC));
-  addExtra(f, arc(X(DA), yA, X(ACC), yC, 1.9), { alpha: ghost * (0.25 + 0.4 * Math.max(0, Math.sin(t * 1.6))), w: [0, 0, 0, 1], width: 0.7 });
-  addExtra(f, arc(X(DB), yB, X(ACC), yC, 1.4), { alpha: ghost * (0.25 + 0.4 * Math.max(0, -Math.sin(t * 1.6))), w: [0, 0, 0, 1], width: 0.7 });
+  six(I5, true);
+  six(RIVAL, false);
 }
 
 // ---------------------------------------------------------------- frame for a scroll phase
@@ -356,10 +308,10 @@ export function stringFrame(phase, t, out, opts = DEFAULTS) {
     return out;
   }
   const l = Math.min(1, phase - 4);
-  hexamer(out, l, t);
-  if (l < 0.2) {
+  sixLetters(out, l, t);
+  if (l < 0.12) {
     splicing(tmp, 1, t);
-    blend(tmp, out, sm(0, 0.2, l));
+    blend(tmp, out, sm(0, 0.12, l));
   }
   out.step = 4;
   out.local = l;
