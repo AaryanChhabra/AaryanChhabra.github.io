@@ -6,6 +6,11 @@ const CONCEPTS = [
   { id: 'c', name: 'Monograph' },
   { id: 'd', name: 'Field of view' },
   { id: 'e', name: 'Gene track' },
+  // round 3: helix-first mocks telling the splice-site framework story
+  { id: 'f', name: 'Porcelain ribbon', round: 3 },
+  { id: 'g', name: 'Particle helix', round: 3 },
+  { id: 'h', name: 'Molecular model', round: 3 },
+  { id: 'i', name: 'Line engraving', round: 3 },
 ];
 
 export function mountSwitcher(current) {
@@ -22,6 +27,7 @@ export function mountSwitcher(current) {
     .lab-switcher a[aria-current='page'] { background: #fff; color: #111; }
     .lab-switcher a:focus-visible { outline: 2px solid #7fb0ff; outline-offset: 2px; }
     .lab-switcher .lab-switcher-home { opacity: 0.75; }
+    .lab-switcher-sep { width: 1px; height: 18px; margin: 0 4px; background: rgb(255 255 255 / 0.3); }
     @media print { .lab-switcher { display: none; } }`;
   document.head.append(style);
   const nav = document.createElement('nav');
@@ -30,7 +36,7 @@ export function mountSwitcher(current) {
   nav.innerHTML =
     `<a class="lab-switcher-home" href="/lab/" title="All concepts">Lab</a>` +
     CONCEPTS.map(
-      (c) => `<a href="/lab/${c.id}/" title="${c.id.toUpperCase()}: ${c.name}" ${c.id === current ? 'aria-current="page"' : ''}>${c.id.toUpperCase()}</a>`,
+      (c) => `${c.round === 3 && c.id === 'f' ? '<span class="lab-switcher-sep" aria-hidden="true"></span>' : ''}<a href="/lab/${c.id}/" title="${c.id.toUpperCase()}: ${c.name}" ${c.id === current ? 'aria-current="page"' : ''}>${c.id.toUpperCase()}</a>`,
     ).join('');
   document.body.append(nav);
   return nav;
