@@ -11,6 +11,13 @@ const CONCEPTS = [
   { id: 'g', name: 'Particle helix', round: 3 },
   { id: 'h', name: 'Molecular model', round: 3 },
   { id: 'i', name: 'Line engraving', round: 3 },
+  // strings: the Claude Design "Lariat" layout, each with a different string
+  { id: 'j', name: 'Light', round: 4 },
+  { id: 'k', name: 'Beads', round: 4 },
+  { id: 'l', name: 'Ribbon', round: 4 },
+  { id: 'm', name: 'Rope', round: 4 },
+  { id: 'n', name: 'Chalk', round: 4 },
+  { id: 'o', name: 'Chain', round: 4 },
 ];
 
 export function mountSwitcher(current) {
@@ -36,7 +43,7 @@ export function mountSwitcher(current) {
   nav.innerHTML =
     `<a class="lab-switcher-home" href="/lab/" title="All concepts">Lab</a>` +
     CONCEPTS.map(
-      (c) => `${c.round === 3 && c.id === 'f' ? '<span class="lab-switcher-sep" aria-hidden="true"></span>' : ''}<a href="/lab/${c.id}/" title="${c.id.toUpperCase()}: ${c.name}" ${c.id === current ? 'aria-current="page"' : ''}>${c.id.toUpperCase()}</a>`,
+      (c) => `${(c.round === 3 && c.id === 'f') || (c.round === 4 && c.id === 'j') ? '<span class="lab-switcher-sep" aria-hidden="true"></span>' : ''}<a href="/lab/${c.id}/" title="${c.id.toUpperCase()}: ${c.name}" ${c.id === current ? 'aria-current="page"' : ''}>${c.id.toUpperCase()}</a>`,
     ).join('');
   document.body.append(nav);
   return nav;
