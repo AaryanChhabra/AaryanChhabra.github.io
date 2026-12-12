@@ -123,9 +123,11 @@ export function mountStringShell({ id, createScene, hint }) {
     const sBottom = (stepsEl.offsetTop + stepsEl.offsetHeight) / H;
     const sRight = (stepsEl.offsetLeft + stepsEl.offsetWidth) / W;
     const statsTop = statsEl.offsetTop / H;
+    const heroScroll = story.offsetTop / H;
     if (isPhone()) {
       const t = sBottom + 0.02;
       return {
+        heroScroll,
         hero,
         story: { centerX: 0.5, centerY: (t + 0.95) / 2, regionW: 0.96, regionH: 0.95 - t },
         story2: { centerX: 0.5, centerY: (t + statsTop - 0.02) / 2, regionW: 0.96, regionH: Math.max(0.12, statsTop - 0.02 - t) },
@@ -133,6 +135,7 @@ export function mountStringShell({ id, createScene, hint }) {
     }
     const l = sRight + 0.04;
     return {
+      heroScroll,
       hero,
       story: { centerX: (l + 0.98) / 2, centerY: 0.5, regionW: 0.98 - l, regionH: 0.84 },
       story2: { centerX: (l + 0.98) / 2, centerY: (Math.max(0.06, sTop - 0.04) + statsTop - 0.04) / 2, regionW: 0.98 - l, regionH: statsTop - 0.04 - Math.max(0.06, sTop - 0.04) },
@@ -243,6 +246,9 @@ export function mountStringShell({ id, createScene, hint }) {
     last = now;
     const phase = computePhase();
     if (phase !== lastPhase) updateText(phase);
+    // between the hero and the story the string leaves with the hero and comes
+    // back in the story's area; it is hidden while it crosses the hero's words
+    stage.style.opacity = phase < 1 ? String(Math.min(1, 1 - smooth(0.3, 0.48, phase) + smooth(0.74, 0.96, phase))) : '1';
     const visible = window.scrollY < story.offsetTop + story.offsetHeight;
     if (visible && (!reducedMotion || dirty || phase !== lastPhase)) {
       scene.update(phase, reducedMotion ? 0 : now / 1000, reducedMotion ? 0 : dt);
@@ -259,4 +265,9 @@ export function mountStringShell({ id, createScene, hint }) {
   resize();
   requestAnimationFrame(loop);
   return { scene, reducedMotion };
+}
+
+function smooth(a, b, x) {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
 }

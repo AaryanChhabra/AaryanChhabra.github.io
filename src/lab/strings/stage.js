@@ -18,7 +18,7 @@ export function createStringStage(canvas, opts) {
     alpha = true,
     fov = 30,
     heroBox = { w: 12, h: 3.8 },
-    heroBoxPhone = { w: 6.4, h: 4.4 },
+    heroBoxPhone = { w: 9.5, h: 5.2 },
     storyBox = { w: 9.2, h: 5.0 },
     story = {},
     physics: physicsOpts = {},
@@ -65,7 +65,9 @@ export function createStringStage(canvas, opts) {
   // ---------- camera framing ----------
   function fit(heroT) {
     if (!regions) return;
-    const rh = regions.hero;
+    // in the hero the string scrolls up with the page, like the words under it
+    const lift = info.phase < 1 ? info.phase * (regions.heroScroll ?? 1) : 0;
+    const rh = { ...regions.hero, centerY: regions.hero.centerY - lift };
     // the story region narrows for the last step, when the numbers appear below
     const k2 = sm(3.8, 4.1, info.phase);
     const r1 = regions.story;
@@ -137,7 +139,7 @@ export function createStringStage(canvas, opts) {
       info.phase = phase;
       info.t = t;
       info.dt = dt;
-      info.heroT = 1 - sm(0.12, 0.95, phase);
+      info.heroT = 1 - sm(0.5, 0.82, phase);
       if (!reducedMotion) {
         if (!started) started = t;
         info.reveal = clamp01((t - started) / 1.8);
