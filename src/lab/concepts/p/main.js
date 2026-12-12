@@ -2,13 +2,21 @@
 // (Noodle website/Aaryan's interactive portfolio redesign-project/Idea14-ReelPrimer.dc.html),
 // ported from its React/DC runtime to plain JavaScript and the project's three.js.
 // Text, layout, fonts, colours and the film-strip animation are kept as they are.
-// Lab changes only: the "all ideas" pill is replaced by the lab switcher, and the
-// Photography link points at this site's /gallery/.
+// Changes from the original:
+// - lab: the "all ideas" pill is replaced by the lab switcher;
+// - the cut tags read GUAAGU (RNA spells U where DNA has T);
+// - in the story the strip sits in the gap between the step text and the numbers,
+//   shrinking if the gap is small, so it never runs through them;
+// - the footer shows a strip of Aaryan's photos as film frames and has the
+//   LinkedIn, Google Scholar and email links; Photography points at /gallery/.
 import * as T from 'three';
 import { mountSwitcher } from '../../switcher.js';
+import photos from '../../../photos.json';
+import './footer.css';
 
 const reducedMotion =
   new URLSearchParams(location.search).get('rm') === '1' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.documentElement.classList.toggle('is-reduced-motion', reducedMotion);
 
 const STEPS = [
   { title: 'Every cell carries a recipe book', body: 'Your DNA holds around 20,000 genes. Each gene is a recipe for a protein, one of the tiny machines that build and run your body.' },
@@ -30,6 +38,29 @@ const PUBS = [
   { authors: 'Ha, J., Kim, J. Y., Springer, M., Chhabra, A., et al. & Arslanian, S. (2024).', title: 'A Mathematical Model-Derived Disposition Index Without Insulin Validated in Youth with Obesity', journal: 'The Journal of Clinical Endocrinology & Metabolism' },
   { authors: 'Ha, J., Chung, S. T., Springer, M., Kim, J. Y., Chen, P., Chhabra, A., et al. & Sherman, A. S. (2024).', title: 'Estimating insulin sensitivity and β-cell function from the oral glucose tolerance test: validation of a new insulin sensitivity and secretion (ISS) model', journal: 'American Journal of Physiology-Endocrinology and Metabolism' },
   { authors: 'Sureshkumar, S., Chhabra, A., Guo, Y.-L. & Balasubramanian, S. (2025).', title: 'Simple sequence repeats and their expansions: role in plant development, environmental response and adaptation', journal: 'New Phytologist' },
+];
+
+// the footer's film strip: Aaryan's photos (photos-src/DSCF*), as film frames
+const REEL_ALT = {
+  DSCF4029: 'A snow-streaked peak above a dark pine forest',
+  DSCF4253: 'Misty pine-covered hills in soft pink light',
+  DSCF4265: 'A snow-dusted forested mountainside under low cloud',
+  DSCF5020: 'Pine trees on a snowy slope',
+  DSCF5024: 'Clouds drifting across snowy peaks and a dark ridge',
+};
+const reelFrame = (ph, hidden) => {
+  const set = (ext) => ph.sizes.map((w) => `${ph.path}${ph.name}-${w}.${ext} ${w}w`).join(', ');
+  const sizes = '(max-width: 760px) 210px, 330px';
+  return `<li class="reel-frame"><picture>
+    <source type="image/avif" srcset="${set('avif')}" sizes="${sizes}" />
+    <source type="image/webp" srcset="${set('webp')}" sizes="${sizes}" />
+    <img src="${ph.path}${ph.name}-480.jpg" srcset="${set('jpg')}" sizes="${sizes}" width="${ph.width}" height="${ph.height}" alt="${hidden ? '' : REEL_ALT[ph.name] ?? ''}" loading="lazy" decoding="async" />
+  </picture></li>`;
+};
+const CONTACT = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/aaryan-chhabra-947ab6243/' },
+  { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=ikNtX5wAAAAJ&amp;hl=en' },
+  { label: 'Email', href: 'mailto:aaryan@monash.edu' },
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -124,9 +155,22 @@ document.body.innerHTML = `
       </div>
     </div>
 
-    <footer style="border-top:1px solid #3a312a;padding:64px clamp(20px,4vw,56px) 40px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px">
-      <a href="/gallery/" style="${SANS};font-weight:500;font-size:clamp(40px,7vw,104px);letter-spacing:-.03em;line-height:.95;text-decoration:none">Photography ↗</a>
-      <div style="${MONO};font-size:12px;color:#9a8f7d">© Aaryan Chhabra</div>
+    <footer style="border-top:1px solid #3a312a;padding:64px 0 40px">
+      <div class="reel" aria-label="Some of my photographs">
+        <ul class="reel-track">
+          ${photos.reel.map((ph) => reelFrame(ph, false)).join('')}
+          ${photos.reel.map((ph) => reelFrame(ph, true).replace('<li class="reel-frame"', '<li class="reel-frame" aria-hidden="true"')).join('')}
+        </ul>
+      </div>
+      <div style="padding:48px clamp(20px,4vw,56px) 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px">
+        <a href="/gallery/" style="${SANS};font-weight:500;font-size:clamp(40px,7vw,104px);letter-spacing:-.03em;line-height:.95;text-decoration:none">Photography ↗</a>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:14px">
+          <div style="display:flex;flex-wrap:wrap;gap:20px;${MONO};font-size:14px">
+            ${CONTACT.map((c) => `<a href="${c.href}"${c.href.startsWith('http') ? ' rel="noreferrer"' : ''}>${c.label} ↗</a>`).join('')}
+          </div>
+          <div style="${MONO};font-size:12px;color:#9a8f7d">© Aaryan Chhabra</div>
+        </div>
+      </div>
     </footer>
   </main>
 </div>`;
@@ -250,7 +294,7 @@ function initThree(el) {
   const tagTex = (() => {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64;
     const g = c.getContext('2d'), tex = canvasTex(c);
-    const draw = () => { g.clearRect(0, 0, 256, 64); g.fillStyle = '#f2b134'; rr(g, 4, 6, 248, 52, 10); g.fill(); g.fillStyle = '#15110e'; g.font = '30px "Courier Prime", monospace'; g.textAlign = 'center'; g.fillText('✂ GTAAGT', 128, 42); tex.needsUpdate = true; };
+    const draw = () => { g.clearRect(0, 0, 256, 64); g.fillStyle = '#f2b134'; rr(g, 4, 6, 248, 52, 10); g.fill(); g.fillStyle = '#15110e'; g.font = '30px "Courier Prime", monospace'; g.textAlign = 'center'; g.fillText('✂ GUAAGU', 128, 42); tex.needsUpdate = true; };
     draw(); painters.push(draw); return tex;
   })();
   const tags = frames.filter((f) => !f.filler && pattern[f.i + 1] === 'F').map((f) => {
@@ -269,13 +313,27 @@ function initThree(el) {
   const dust = new T.Points(dg, new T.PointsMaterial({ color: 0x9a8f7d, size: 0.05, transparent: true, opacity: 0.6 }));
   scene.add(dust);
 
+  // in the story the strip sits in the gap between the step text and the numbers
+  const storyFit = { y: -0.7, s: 1 };
+  const fitStory = () => {
+    const H = window.innerHeight;
+    const textBox = storyEl.firstElementChild.firstElementChild; // all steps stack in one grid cell
+    const top = textBox.offsetTop + textBox.offsetHeight + 18;
+    const bottom = statsEl.offsetTop - 18;
+    const perUnit = H / (2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360));
+    const below = FH / 2 + 0.15, above = FH / 2 + 0.4 + 0.17 + 0.15; // the frames, and the tags above them
+    storyFit.s = Math.max(0.4, Math.min(1, (bottom - top) / ((below + above) * perUnit)));
+    storyFit.y = (H / 2 - (top + bottom) / 2) / perUnit - (storyFit.s * (above - below)) / 2;
+  };
   const resize = () => {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h); camera.aspect = w / h;
     camera.position.z = w / h < 1 ? 24 : 16;
     camera.updateProjectionMatrix();
+    fitStory();
   };
   window.addEventListener('resize', resize); resize();
+  document.fonts?.ready.then(fitStory);
 
   const ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 0, 1), 0);
   const ndc = new T.Vector2(), mouseW = new T.Vector3(0, 50, 0), sm = new T.Vector3(0, 50, 0);
@@ -374,7 +432,8 @@ function initThree(el) {
     }
     tags.forEach((sp, i) => { sp.material.opacity = tagO; sp.position.y = FH / 2 + 0.4 + 0.06 * Math.sin(t * 3 + i); });
     dust.rotation.y = t * 0.01;
-    grp.position.y += ((state.inHero ? 0.3 : -0.7) - grp.position.y) * 0.05;
+    grp.position.y += ((state.inHero ? 0.3 : storyFit.y) - grp.position.y) * 0.05;
+    grp.scale.setScalar(grp.scale.x + ((state.inHero ? 1 : storyFit.s) - grp.scale.x) * 0.05);
     camera.position.x += (ndc.x * 0.8 - camera.position.x) * 0.03;
     camera.position.y += (ndc.y * 0.5 - camera.position.y) * 0.03;
     camera.lookAt(0, 0, 0);

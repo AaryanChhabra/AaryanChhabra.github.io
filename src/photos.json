@@ -106,5 +106,57 @@
         2400
       ]
     }
+  ],
+  "reel": [
+    {
+      "name": "DSCF4029",
+      "path": "/gallery/photos/",
+      "width": 6240,
+      "height": 3512,
+      "sizes": [
+        480,
+        960
+      ]
+    },
+    {
+      "name": "DSCF4253",
+      "path": "/gallery/photos/",
+      "width": 4917,
+      "height": 3278,
+      "sizes": [
+        480,
+        960
+      ]
+    },
+    {
+      "name": "DSCF4265",
+      "path": "/gallery/photos/",
+      "width": 6240,
+      "height": 4160,
+      "sizes": [
+        480,
+        960
+      ]
+    },
+    {
+      "name": "DSCF5020",
+      "path": "/gallery/photos/",
+      "width": 6240,
+      "height": 4160,
+      "sizes": [
+        480,
+        960
+      ]
+    },
+    {
+      "name": "DSCF5024",
+      "path": "/gallery/photos/",
+      "width": 6240,
+      "height": 4160,
+      "sizes": [
+        480,
+        960
+      ]
+    }
   ]
 }

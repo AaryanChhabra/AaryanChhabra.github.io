@@ -3,6 +3,8 @@
 //   photos-src/gallery/*.jpg   ->  public/gallery/photos/<name>-<width>.{avif,webp,jpg}
 //   photos-src/forest.jpeg     ->  public/gallery/photos/forest-<width>.{...}
 //                                  (the photo on the main page's Photography link)
+//   photos-src/DSCF*.jpeg      ->  public/gallery/photos/DSCF*-<width>.{...}
+//                                  (the film frames in the footer's Photography strip)
 //
 // It also writes src/photos.json, which lists each photo's sizes so the HTML
 // can use srcset with width/height (no layout shift while images load).
@@ -21,6 +23,8 @@ const groups = [
   { name: 'gallery', src: 'photos-src/gallery', out: 'public/gallery/photos', widths: [480, 960, 1600, 2400] },
   // `only` limits a group to the listed files in its folder.
   { name: 'photographyLink', src: 'photos-src', only: ['forest.jpeg'], out: 'public/gallery/photos', widths: [480, 960, 1600, 2400] },
+  // the film frames in the footer's Photography strip (shown small)
+  { name: 'reel', src: 'photos-src', only: ['DSCF4029.JPG', 'DSCF4253.jpeg', 'DSCF4265.jpeg', 'DSCF5020.jpeg', 'DSCF5024.jpeg'], out: 'public/gallery/photos', widths: [480, 960] },
 ];
 
 const formats = [
