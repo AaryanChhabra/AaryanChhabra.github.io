@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- one film frame from the site's reel: sprocket holes and a gold scene -->
+  <rect width="64" height="64" rx="12" fill="#15110e"/>
+  <g fill="#6b5d4f">
+    <rect x="7" y="7" width="9" height="7" rx="2"/><rect x="21" y="7" width="9" height="7" rx="2"/><rect x="34" y="7" width="9" height="7" rx="2"/><rect x="48" y="7" width="9" height="7" rx="2"/>
+    <rect x="7" y="50" width="9" height="7" rx="2"/><rect x="21" y="50" width="9" height="7" rx="2"/><rect x="34" y="50" width="9" height="7" rx="2"/><rect x="48" y="50" width="9" height="7" rx="2"/>
+  </g>
+  <clipPath id="f"><rect x="6" y="19" width="52" height="26" rx="4"/></clipPath>
+  <g clip-path="url(#f)">
+    <rect x="6" y="19" width="52" height="26" fill="#f2b134"/>
+    <circle cx="45" cy="27" r="4.5" fill="#fff1d0"/>
+    <ellipse cx="30" cy="52" rx="34" ry="13" fill="#5b3a29"/>
+  </g>
+</svg>
