@@ -1,102 +1,8 @@
 {
-  "gallery": [
-    {
-      "name": "photo1",
-      "path": "/gallery/photos/",
-      "width": 886,
-      "height": 886,
-      "sizes": [
-        480,
-        886
-      ]
-    },
-    {
-      "name": "photo2",
-      "path": "/gallery/photos/",
-      "width": 665,
-      "height": 1182,
-      "sizes": [
-        480,
-        665
-      ]
-    },
-    {
-      "name": "photo3",
-      "path": "/gallery/photos/",
-      "width": 6448,
-      "height": 3628,
-      "sizes": [
-        480,
-        960,
-        1600,
-        2400
-      ]
-    },
-    {
-      "name": "photo4",
-      "path": "/gallery/photos/",
-      "width": 2251,
-      "height": 3495,
-      "sizes": [
-        480,
-        960,
-        1600,
-        2251
-      ]
-    },
-    {
-      "name": "photo5",
-      "path": "/gallery/photos/",
-      "width": 3775,
-      "height": 2583,
-      "sizes": [
-        480,
-        960,
-        1600,
-        2400
-      ]
-    },
-    {
-      "name": "photo6",
-      "path": "/gallery/photos/",
-      "width": 4032,
-      "height": 3024,
-      "sizes": [
-        480,
-        960,
-        1600,
-        2400
-      ]
-    },
-    {
-      "name": "photo7",
-      "path": "/gallery/photos/",
-      "width": 3561,
-      "height": 2671,
-      "sizes": [
-        480,
-        960,
-        1600,
-        2400
-      ]
-    },
-    {
-      "name": "photo8",
-      "path": "/gallery/photos/",
-      "width": 3717,
-      "height": 4956,
-      "sizes": [
-        480,
-        960,
-        1600,
-        2400
-      ]
-    }
-  ],
   "reel": [
     {
       "name": "DSCF4029",
-      "path": "/gallery/photos/",
+      "path": "/photos/",
       "width": 6240,
       "height": 3512,
       "sizes": [
@@ -106,7 +12,7 @@
     },
     {
       "name": "DSCF4253",
-      "path": "/gallery/photos/",
+      "path": "/photos/",
       "width": 4917,
       "height": 3278,
       "sizes": [
@@ -116,7 +22,7 @@
     },
     {
       "name": "DSCF4265",
-      "path": "/gallery/photos/",
+      "path": "/photos/",
       "width": 6240,
       "height": 4160,
       "sizes": [
@@ -126,7 +32,7 @@
     },
     {
       "name": "DSCF5020",
-      "path": "/gallery/photos/",
+      "path": "/photos/",
       "width": 6240,
       "height": 4160,
       "sizes": [
@@ -136,7 +42,7 @@
     },
     {
       "name": "DSCF5024",
-      "path": "/gallery/photos/",
+      "path": "/photos/",
       "width": 6240,
       "height": 4160,
       "sizes": [

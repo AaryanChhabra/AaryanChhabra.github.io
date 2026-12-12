@@ -1,7 +1,6 @@
 // Makes web-ready copies of the original photos in photos-src/.
 //
-//   photos-src/gallery/*.jpg   ->  public/gallery/photos/<name>-<width>.{avif,webp,jpg}
-//   photos-src/DSCF*.jpeg      ->  public/gallery/photos/DSCF*-<width>.{...}
+//   photos-src/DSCF*.jpeg      ->  public/photos/DSCF*-<width>.{avif,webp,jpg}
 //                                  (the film frames in the footer's Photography strip)
 //
 // It also writes src/photos.json, which lists each photo's sizes so the HTML
@@ -18,10 +17,9 @@ import sharp from 'sharp';
 const root = join(import.meta.dirname, '..');
 
 const groups = [
-  { name: 'gallery', src: 'photos-src/gallery', out: 'public/gallery/photos', widths: [480, 960, 1600, 2400] },
   // the film frames in the footer's Photography strip (shown small);
   // `only` limits a group to the listed files in its folder
-  { name: 'reel', src: 'photos-src', only: ['DSCF4029.JPG', 'DSCF4253.jpeg', 'DSCF4265.jpeg', 'DSCF5020.jpeg', 'DSCF5024.jpeg'], out: 'public/gallery/photos', widths: [480, 960] },
+  { name: 'reel', src: 'photos-src', only: ['DSCF4029.JPG', 'DSCF4253.jpeg', 'DSCF4265.jpeg', 'DSCF5020.jpeg', 'DSCF5024.jpeg'], out: 'public/photos', widths: [480, 960] },
 ];
 
 const formats = [

@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 
 const root = import.meta.dirname;
 
-// Multi-page site: the main page and the photography gallery.
+// One page: the main page.
 export default defineConfig({
   base: '/',
   // Dev server only: pre-bundle three.js so the first load of the 3D film strip
@@ -15,7 +15,6 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: resolve(root, 'index.html'),
-        gallery: resolve(root, 'gallery/index.html'),
       },
     },
   },
