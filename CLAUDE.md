@@ -26,22 +26,33 @@ The live site is plain HTML/CSS in `docs/`, published by GitHub Pages from the
   If content is missing, leave a clearly marked placeholder and tell me.
 - You may tighten wording for the web, but show me before/after for any bio text.
 - Exception: the "Current PhD work" description in Research is new text I wrote
-  (it is not in docs/). Keep it word for word as it is in index.html.
-- Reuse my real images (gallery photos, and the Photography link photo once I
-  provide it), not stock placeholders.
+  (it is not in docs/). Keep it word for word. It is not on the Reel page for now;
+  the exact text is in the git history of index.html (before commit dcbb627).
+- The Reel page's wording comes from Claude Design's Idea 14 and I approved it
+  as is (including the shortened "Also worked on" lines and author lists).
+- Reuse my real images (gallery photos, the landscape photos in photos-src/),
+  not stock placeholders.
 - No profile photo anywhere on the new site.
 
 ## Site map
-1. Hero: name, one-line description, the 3D centrepiece, scroll cue
-2. About
-3. Research (current PhD work + past positions, presented as projects, not a CV list)
-4. Publications
-5. Education / timeline
-6. Photography link: a single link to /gallery/ with one photo as its visual
-   (a misty, cloudy mountain forest photo I will provide; a clearly marked
-   placeholder until then)
-7. Contact: email, LinkedIn, Google Scholar, X (take links from the current site)
-Separate page: /gallery/ (photography)
+Chosen design: "Reel", an exact copy of the Claude Design page
+"Noodle website/Aaryan's interactive portfolio redesign-project/Idea14-ReelPrimer.dc.html"
+(my reference; do not edit that folder), now the main page (index.html).
+Basic, fun to play with, for a general audience; plain language.
+1. Hero: big name, tagline, short about, LinkedIn and Email links, and the 3D
+   film strip running across the screen (cursor runs it, click flicks it)
+2. A sticky scroll story in five steps: recipe book -> working copy (a copier
+   light sweeps the strip) -> the copy comes with filler (introns) -> splicing
+   cuts the filler out (the filler frames tumble away, scenes taped together) ->
+   six letters tell the cell where to cut (gold "✂ GUAAGU" tags), then four key
+   numbers from the paper and its link
+3. Education
+4. Also worked on (research experience, one line each)
+5. Publications, all
+6. Footer: a slowly moving strip of my landscape photos as film frames, a big
+   "Photography ↗" link to my Unsplash (https://unsplash.com/@aaryanchhabra),
+   and LinkedIn, Google Scholar and Email links
+No other pages: the /gallery/ page was removed (photography lives on Unsplash).
 
 ## Design direction
 - References: designercrops.org [TODO: add the sections I liked from other sites]
@@ -52,17 +63,45 @@ Separate page: /gallery/ (photography)
 - Mood: made by a scientist with care. Concepts range from calm and editorial to
   bold and experimental, but never gimmicky. Typography, colour and section
   numbering are chosen per concept; the final choice comes from the lab.
-- Text is always readable: the animation never covers text. The splicing model
-  stays inside its BOUNDS box (src/hero/model.js); layouts keep text off that area.
-- Photography (all concepts): blend it into the design. Use the forest photo
-  (photos-src/forest.jpeg) as a faded, atmospheric background section with a soft
-  fade into the page and subtle motion, with a "Photography" link to /gallery/ on
-  top. It must feel like part of the design, not a plain link.
+- Text is always readable. On the Reel page the film strip may run behind the
+  hero name (as in the original), but in the story it sits in the gap between
+  the step text and the numbers and never runs through them.
+- The Reel page keeps its frame labels ("EXON 1", "INTRON", "✂ CUT") and the
+  "✂ GUAAGU" tags (RNA letters: U, never T). Earlier rounds had a no-annotation
+  rule; I chose the labelled original.
+- Photography: my photos are part of the design (the footer film strip), not a
+  plain link.
 - Use the frontend-design skill for all visual work. Avoid generic AI-site looks
   (purple gradients, glassmorphism cards everywhere, default Inter).
 
-## 3D concept: splicing animation (the centrepiece)
+## 3D concept (the centrepiece)
 This is my PhD topic, so scientific accuracy matters; I will check it.
+Chosen (Reel): src/reel.js draws the RNA as a reel of film (exon frames are
+painted scenes, introns are grey filler frames), driven by the scroll progress
+that src/main.js computes. It is loaded after the page is up, is lighter on
+phones, stands still under reduced motion, and the page works without it.
+The rounds below are archived; their code was removed (see git history).
+Strings round: the hero and story are one "string" (the RNA) that
+reacts to the cursor; each mock draws the string differently (not a noodle).
+src/lab/strings/story.js holds the biology (the round 1-2 storyboard below,
+simplified: one intron, one generic spliceosome cluster on the open arch,
+lariat still attached to the downstream exon after step 1, exons joined and
+lariat released at the same instant), then two competing cut points where the
+better six letters win. Text and numbers in src/lab/strings/copy.js (numbers from
+the paper). No annotation in the 3D.
+Round 3: every mock opens with an interactive DNA helix (drag to turn,
+reacts to the cursor, hover highlights), each mock in a different helix style.
+On scroll the helix unwinds into a strand and the page tells the story of my paper
+"A basic framework to explain splice-site choice in eukaryotes" (Dent et al.
+2025, Nature Communications, doi:10.1038/s41467-025-63622-9) as 3D schematics:
+many candidate sites -> measuring every site's usage (767,199 sites, 39,734 genes,
+Arabidopsis, Drosophila, humans) -> >130,000 GWAS -> mostly cis (78-91%) ->
+the hexamer ranking rule (~71% of donor, ~60% of acceptor choices) -> 60-85%
+across 25 eukaryotes -> swapping hexamers rewrites splicing (reporter).
+The text lives in src/lab/framework/copy.js and the scenes in
+src/lab/framework/story.js; numbers must come from the paper, and scene values
+are illustrative shapes, not data.
+Round 1-2 splicing animation (concepts A-E):
 src/hero/model.js is the single source of truth for the biology; every variant
 and concept draws its state and never changes the science. Storyboard, driven by
 scroll:
@@ -91,7 +130,7 @@ with the CV sections appearing alongside each stage.
 
 ## Mock-ups (important)
 I want many options before committing to anything.
-- The design lab lives at /lab/ (local preview only, never deployed: it is not in
+- The design lab lived at /lab/ (local preview only, never deployed: it was not in
   vite.config.js's build inputs).
 - Round 1 (done, rejected): 7 hero variants + 4 page styles on one shared layout.
   It missed the point: every option was the same page recoloured. The variants in
@@ -103,23 +142,34 @@ I want many options before committing to anything.
   calm and editorial, and one using 3D very differently from A. Speed over
   polish, but each must feel like a real finished website, not a wireframe.
   Real content only.
-- Round 3: I pick 1 or 2 concepts; refine those.
-- Once I choose, delete the lab page and all unused concepts and variants.
+- Round 3: I liked concept A most. Mocks F-I at /lab/f/ to /lab/i/ all
+  start with the helix in different styles (F porcelain ribbon, G particles,
+  H molecular model, I line engraving), share one page shell and story
+  (src/lab/framework/), and differ in helix style, how the story scenes are
+  drawn, layout, type and colour.
+- Strings round (current): I liked the Claude Design "Lariat" page (Noodle
+  website/). Mocks J-O at /lab/j/ to /lab/o/ keep its layout, look and copy
+  exactly (shared shell in src/lab/strings/) and differ only in the string:
+  J light particles, K beads, L ribbon, M rope, N chalk, O chain.
+- Chosen: Claude Design Idea 14 "Reel · Primer" (mock P), copied exactly and
+  made the main page. The lab and all mocks were then deleted (git history has them).
 
 ## Project layout (new site)
-- New Vite project in the repo root: index.html, gallery/index.html, src/, public/,
-  package.json, vite.config.js (multi-page build: main page + gallery).
-- Photo originals live in photos-src/ (not deployed): the gallery photos in
-  photos-src/gallery/ (copied from docs/gallery/photos/), and the Photography link
-  photo, also in photos-src/, once I provide it.
+- Vite project in the repo root: index.html, src/, public/, package.json,
+  vite.config.js (one page).
+- Photo originals live in photos-src/ (not deployed): the landscape photos for
+  the footer film strip (photos-src/DSCF*). photos-src/gallery/ and forest.jpeg
+  are no longer used.
+- index.html holds all the text; src/main.js (story steps), src/reel.js (3D),
+  src/styles.css, src/fonts/ (self-hosted Bebas Neue, Courier Prime, Inter Tight).
 - `npm run images` (scripts/optimise-images.mjs) generates optimised versions into
-  public/gallery/photos/ (git-ignored) and writes their sizes to src/photos.json.
+  public/photos/ (git-ignored) and writes their sizes to src/photos.json.
   It runs automatically before `npm run dev` and `npm run build`.
 - .gitignore must include: node_modules/, dist/, .DS_Store
 
 ## Tech stack
 - Vite, vanilla JavaScript, no React
-- three.js for 3D, GSAP + ScrollTrigger for scroll animation, Lenis for smooth scroll
+- three.js for 3D (GSAP and Lenis were removed; the Reel page does not use them)
 - Ask before adding any other dependency.
 
 ## Constraints
@@ -129,14 +179,6 @@ I want many options before committing to anything.
 - Fast: lazy-load 3D and images; target a Lighthouse performance score of 90+.
 - Accessible: semantic HTML, alt text on all images, keyboard navigable, good contrast.
 - No analytics, trackers or cookies.
-
-## Photography page (/gallery/)
-- For now, keep it as the current plain, unstyled page. I will design it separately
-  later, so do not style it or change it as part of the main-site steps.
-- When I design it: images are the focus: no 3D, minimal chrome, same fonts and colours as the main site.
-- Masonry or editorial grid, lightbox on click, keyboard arrows to navigate.
-- Optimised images: AVIF/WebP in several sizes with srcset, plus width/height
-  attributes to avoid layout shift.
 
 ## Deployment
 - All work happens on the `redesign` branch. Never push to or merge into `main`
