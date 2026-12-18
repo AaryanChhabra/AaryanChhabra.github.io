@@ -13,9 +13,20 @@ const steps = [...storyEl.querySelectorAll('.step')];
 const state = { p: 0, inHero: true, visible: true };
 let shown = -1;
 
+// Where each step starts and ends in the story's scroll (SCROLL), and the same
+// points on the story's own timeline (STORY) that src/reel.js keys its scenes to.
+// Step 2 (the copy) only needs a short scroll: its copier light plays by itself.
+const SCROLL = [0, 0.156, 0.248, 0.447, 0.691, 1];
+const STORY = [0, 0.14, 0.32, 0.5, 0.72, 1];
+function toStory(x) {
+  let k = 0;
+  while (k < SCROLL.length - 2 && x > SCROLL[k + 1]) k++;
+  return STORY[k] + ((x - SCROLL[k]) / (SCROLL[k + 1] - SCROLL[k])) * (STORY[k + 1] - STORY[k]);
+}
+
 function onScroll() {
   const r = storyEl.getBoundingClientRect();
-  state.p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+  state.p = toStory(Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight))));
   state.inHero = r.top > window.innerHeight * 0.5;
   state.visible = r.bottom > 0;
   const p = state.p;

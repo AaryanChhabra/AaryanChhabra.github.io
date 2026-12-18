@@ -158,6 +158,8 @@ export function startReel(el, { state, storyEl, statsEl, reducedMotion, lite }) 
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   const P = new T.Vector3(), Q = new T.Vector3(), tg = new T.Vector3(), nr = new T.Vector3(), up = new T.Vector3(), D = new T.Vector3(), Z = new T.Vector3(0, 0, 1);
   let infl = 1, lastMarked = false;
+  const SCAN_DELAY = 0.35, SCAN_TIME = 2.6; // seconds: let the words fade in, then sweep
+  let scanStart = -1;
   const frame = () => {
     // reduced motion: time stands still, so the film does not run or wave on its own
     const t = reducedMotion ? 0 : performance.now() / 1000, p = state.p;
@@ -166,7 +168,13 @@ export function startReel(el, { state, storyEl, statsEl, reducedMotion, lite }) 
     const flat = Math.max(1 - infl, ease(seg(0, 0.12)));
     const mark = ease(seg(0.33, 0.45)), cut = ease(seg(0.51, 0.68)), tagO = cl((p - 0.73) / 0.06);
     // step 2: a "copier" light sweeps along the strip as the RNA copy is made
-    const scan = seg(0.15, 0.31), scanOn = scan > 0 && scan < 1, sweepX = -L / 2 + scan * L;
+    // it plays once by itself (not tied to the scroll) each time step 2 comes up
+    const now = performance.now() / 1000;
+    const inCopy = p >= 0.14 && p < 0.32 && !state.inHero;
+    if (!inCopy) scanStart = -1;
+    else if (scanStart < 0) scanStart = now;
+    const scan = reducedMotion || scanStart < 0 ? 0 : cl((now - scanStart - SCAN_DELAY) / SCAN_TIME);
+    const scanOn = scan > 0 && scan < 1, sweepX = -L / 2 + scan * L;
     head.visible = scanOn; head.position.x = sweepX; head.material.opacity = 0.55 + 0.25 * Math.sin(t * 20);
     sm.lerp(mouseW, 0.12);
     while (ripples.length && (reducedMotion || t - ripples[0].t > 3)) ripples.shift();
