@@ -95,7 +95,7 @@ ul, ol { padding: 0; list-style: none; }
 .paper-link { align-self: end; font-family: var(--mono); font-size: 13px; }
 
 /* with JavaScript the story is a tall section with a pinned panel; the steps take turns */
-.js .story { height: 588vh; }
+.js .story { height: 640vh; }
 .js .story-panel { position: sticky; top: 0; height: 100vh; height: 100svh; gap: 0; }
 .js .steps { gap: 0; }
 .js .step, .js .stats { opacity: 0; transform: translateY(20px); transition: opacity .4s, transform .4s; }
